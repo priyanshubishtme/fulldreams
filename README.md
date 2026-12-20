@@ -20,6 +20,18 @@ Open [the preview](http://127.0.0.1:4173/). For hosting, publish index.html and 
 - Keep shared controls and gesture behavior in `src/controls.js`. Each section has its own stylesheet.
 - The ambient music is synthesized locally in `src/sound.js` and stays off until a visitor turns it on. The film and cover share a single sound control state.
 
+### Certificates and awards
+
+The two panels under “Beyond the classroom” use native HTML disclosures.
+Edit the lists in `index.html`. Each entry has a title, an issuer or result,
+and optionally a completion date and a public verification link.
+Use the link printed on the certificate. Keep private scans, registration
+numbers and original résumés outside the site.
+
+When changing a featured course, update its link in the printable résumé too.
+Check that each panel opens with Enter or Space on a focused heading and that
+Tab reaches each certificate link. Both panels should work with scripts off.
+
 Edit the résumé in `resume.html`. Print at A4 with no margins or headers and save to `assets/Priyanshu-Bisht.pdf` after updating it.
 
 ## Check changes

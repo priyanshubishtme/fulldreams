@@ -128,36 +128,74 @@
   }
 }
 
-/* Leave the entire 16:9 audience frame visible, including the speaker
-   standing near the right edge and the event credits at the top. */
-.auditorium {
+/* Keep the campus in the background through both event shots. The two
+   videos and their captions share a frame, even during a dissolve. */
+.auditorium,
+.rushes {
+  --frame: min(82vw, 105svh);
+  --frame-top: 44%;
   background:
-    radial-gradient(ellipse at 58% 48%, #759ba4, transparent 72%),
-    linear-gradient(150deg, #164358, #082735);
+    linear-gradient(150deg, #073444d9, #031d2ae8),
+    url(../assets/arrival.webp) center / cover;
 }
-.auditorium:before {
-  position: absolute;
-  content: "";
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 10%,
-    #f8efdc13 48%,
-    transparent 65%
-  );
+.auditorium:after,
+.rushes:after {
+  background: linear-gradient(transparent 65%, #02151fb8);
+  pointer-events: none;
 }
 .auditorium video,
 .rushes video {
   display: block;
   object-fit: contain;
   background: var(--theatre);
-  border: clamp(4px, 0.55vw, 10px) solid var(--cream);
-  box-shadow: 0 20px 58px #02121880;
+  z-index: 1;
+  width: var(--frame);
+  top: var(--frame-top);
+  border: 1px solid #ffedca9c;
+  border-radius: 6px;
+  box-shadow: 0 22px 58px #0006;
 }
-
-.auditorium .titles p,
-.rushes .titles p {
-  font-size: clamp(46px, 6vw, 105px);
+.film .shot:is(.auditorium, .rushes) .titles {
+  display: flex;
+  left: calc(50% - var(--frame) / 2);
+  right: calc(50% - var(--frame) / 2);
+  top: calc(var(--frame-top) + var(--frame) * 0.28125 + 2svh);
+  bottom: auto;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.film .shot:is(.auditorium, .rushes) small {
+  margin: 0;
+  letter-spacing: 0.14em;
+  font-size: clamp(10px, 1vw, 15px);
+  line-height: 1.4;
+}
+.film .shot:is(.auditorium, .rushes) .titles p {
+  font:
+    italic clamp(20px, 2vw, 38px)/1.12 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .auditorium,
+  .rushes {
+    --frame: 92vw;
+    --frame-top: 46%;
+  }
+  .film .shot:is(.auditorium, .rushes) small {
+    letter-spacing: 0.06em;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .auditorium,
+  .rushes {
+    --frame: 90svh;
+    --frame-top: 45%;
+  }
+  .film .shot:is(.auditorium, .rushes) .titles p {
+    font-size: 18px;
+  }
 }
 .film-top .sound {
   display: flex;
@@ -188,11 +226,6 @@
   opacity: 1;
 }
 @media (max-width: 680px) {
-  .auditorium video,
-  .rushes video {
-    width: 91vw;
-    top: 46%;
-  }
   .film-top .sound {
     font-size: 12px;
     gap: 7px;
@@ -208,10 +241,6 @@
   }
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  .auditorium .titles p,
-  .rushes .titles p {
-    font-size: 34px;
-  }
   .shot .titles small {
     font-size: 10px;
     margin-bottom: 6px;
@@ -238,25 +267,35 @@
       90deg,
       #041b27fa 0%,
       #041b27eb 25%,
-      #041b27bf 40%,
+      #041b27dc 42%,
       transparent 64%
     ),
-    linear-gradient(transparent 72%, var(--night-teal));
+    linear-gradient(transparent 77%, var(--night-teal));
   mask-image: linear-gradient(transparent, #000 16%);
 }
 .backdrop {
   mask-image: linear-gradient(transparent, #000 12%, #000 92%, transparent);
 }
+.studio .category {
+  color: #cbe0dd;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
 .studio .intro {
-  max-width: 41vw;
+  max-width: min(39vw, 620px);
+  align-self: center;
   color: #fff8e5;
   text-shadow: 0 2px 10px #01111d;
 }
 .studio .intro h2 {
-  font-size: min(6.8vw, 118px);
+  font-size: min(6.95vw, 112px);
+  margin: 0 0 0.22em;
+  line-height: 0.99;
 }
 .studio .intro p:not(.category) {
-  font-size: clamp(17px, 1.45vw, 24px);
+  font-size: clamp(17px, 1.4vw, 23px);
+  line-height: 1.52;
+  color: #fcf9ed;
   max-width: 34ch;
   text-wrap: pretty;
 }
@@ -279,7 +318,7 @@ footer {
   .studio {
     display: block;
     min-height: 0;
-    padding: 0 0 2svh;
+    padding: 0 0 5svh;
     background: var(--night-teal);
   }
   .studio:after {
@@ -290,17 +329,17 @@ footer {
   .backdrop {
     position: relative;
     display: block;
-    height: clamp(300px, 88vw, 64svh);
+    height: clamp(215px, 86vw, 46svh);
     object-position: 86% center;
     mask-image: linear-gradient(#000 74%, transparent);
   }
   .studio .intro {
     padding: 0 var(--edge);
-    margin-top: -1.5rem;
+    margin-top: -1rem;
     max-width: none;
   }
   .studio .intro h2 {
-    font-size: min(13vw, 85px);
+    font-size: min(12.5vw, 78px);
     margin: 16px 0;
   }
   .studio .intro p:not(.category) {
@@ -330,18 +369,10 @@ footer {
     animation: settle-desk 1.45s cubic-bezier(0.22, 0.7, 0.3, 1);
     transform-origin: 78% 45%;
   }
-  .studio.revealed .intro {
-    animation: read-in 0.55s ease-out;
-  }
+
   @keyframes settle-desk {
     from {
       transform: scale(1.055);
-    }
-  }
-  @keyframes read-in {
-    from {
-      opacity: 0;
-      translate: 0 12px;
     }
   }
   .note:after {

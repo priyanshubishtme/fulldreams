@@ -22,11 +22,7 @@ Open [the preview](http://127.0.0.1:4173/). For hosting, publish index.html and 
 
 ### Behind the screen
 
-The introduction links straight to my résumé and two project examples.
-Both examples are readable without JavaScript. When scripts load, the tabs
-show one project at a time. Each tab references a matching article ID with
-aria-controls. Keep the project titles and links in sync with the rotating
-wall when editing the examples in index.html.
+Keep the introduction over the dark side of the desk illustration. On small screens the text sits below the image. The short bio and résumé link follow it, with project details in the work section.
 
 ### Certificates and awards
 

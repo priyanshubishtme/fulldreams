@@ -19,7 +19,6 @@
 .sequence,
 .shot,
 .shot > img,
-.filmstrip,
 .shot:after {
   position: absolute;
   inset: 0;
@@ -117,34 +116,11 @@
   background: #f8d59b;
   transform-origin: left;
 }
-.rushes {
-  background: radial-gradient(ellipse, #476673, #092736);
-}
-.filmstrip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7vh 3vw;
-  align-content: center;
-  opacity: 0.28;
-  filter: saturate(0.7);
-}
-.filmstrip img {
-  width: 100%;
-  height: 39svh;
-  object-fit: cover;
-  border: 6px solid #fff7e7;
-  transform: rotate(-5deg);
-  box-shadow: 0 15px 36px #03101b91;
-}
-.filmstrip img:nth-child(even) {
-  transform: rotate(6deg) translateY(8%);
-}
 .auditorium video,
 .rushes video {
   position: absolute;
-  top: 44%;
   left: 50%;
-  width: min(76vw, 100svh);
+
   aspect-ratio: 16/9;
   transform: translate(-50%, -50%);
   box-shadow: 0 30px 80px #031321aa;
@@ -245,16 +221,7 @@
   .credits a:first-child {
     width: 100%;
   }
-  .auditorium video,
-  .rushes video {
-    width: 95vw;
-  }
-  .filmstrip {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .filmstrip img {
-    height: 24svh;
-  }
+
   .base .social {
     gap: 9px;
   }
@@ -279,14 +246,6 @@
       animation-timeline: view();
       animation-range: entry 0% entry 62%;
     }
-    .prints button {
-      animation: slide-print linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 75%;
-    }
-    .prints button:nth-child(even) {
-      animation-name: reverse-print;
-    }
     .cover .light {
       animation: fade-down linear both;
       animation-timeline: view();
@@ -295,19 +254,7 @@
     @keyframes enter-copy {
       from {
         opacity: 0;
-        translate: 0 32px;
-      }
-    }
-    @keyframes slide-print {
-      from {
-        opacity: 0.25;
-        translate: -9vw 25px;
-      }
-    }
-    @keyframes reverse-print {
-      from {
-        opacity: 0.25;
-        translate: 9vw 25px;
+        translate: 0 12px;
       }
     }
     @keyframes fade-down {

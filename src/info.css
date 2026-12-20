@@ -2,13 +2,13 @@
   background: #052b30;
 }
 .studio {
-  min-height: clamp(560px, 77svh, 60vw);
+  min-height: max(100svh, 580px);
   isolation: isolate;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: flex-end;
-  padding: 8svh var(--edge);
+  padding: 10svh var(--edge);
 }
 .backdrop,
 .studio:after,
@@ -56,6 +56,47 @@ footer h3,
 }
 .read svg {
   height: 18px;
+}
+.bio {
+  padding: 8svh var(--edge) 6svh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7vw;
+}
+.bio h3 {
+  margin-top: 0;
+  font-size: clamp(45px, 6vw, 110px);
+}
+.bio p {
+  color: #e2ede8;
+  max-width: 46ch;
+  font-size: clamp(17px, 1.35vw, 23px);
+  margin-top: 1em;
+}
+.bio dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  align-content: start;
+}
+.bio dt,
+.bio dd {
+  border-top: 1px solid #b1d8da4a;
+  padding: 22px 0;
+}
+.bio dt {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #afd4d6;
+}
+.bio dd {
+  margin: 0;
+  line-height: 1.5;
+}
+.bio small {
+  display: block;
+  opacity: 0.75;
+  margin-top: 4px;
 }
 footer {
   padding: 8svh var(--edge) 4svh;
@@ -134,6 +175,19 @@ footer a:hover {
     font-size: 10px;
   }
 
+  .bio {
+    grid-template-columns: 1fr;
+    padding-block: 6svh 4svh;
+  }
+  .bio dl {
+    grid-template-columns: 31% 1fr;
+  }
+  .bio dd {
+    font-size: 14px;
+  }
+  .bio dt {
+    font-size: 12px;
+  }
   .links {
     gap: 4vw;
   }

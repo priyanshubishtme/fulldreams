@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { runtime, shots, playbackWindow } from "./src/timeline.js";
 
 const url = process.argv[2] || "http://127.0.0.1:4173/";
-const output = "test-results";
+const output = process.env.PREVIEW_DIR || "test-results";
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || undefined,
@@ -87,47 +87,87 @@ async function filmPass() {
   await page.close();
 }
 
-async function checkExamples(page, capture) {
-  const tabs = page.locator(".practice-tabs");
-  const web = tabs.getByRole("tab", { name: "Web development" });
-  const ai = tabs.getByRole("tab", { name: "Machine learning" });
-  const panel = page.locator(".practice").getByRole("tabpanel");
-  assert.equal(await panel.count(), 1);
-  assert.equal(await web.getAttribute("aria-selected"), "true");
-  await web.focus();
-  await page.keyboard.press("ArrowRight");
-  assert.equal(await ai.getAttribute("aria-selected"), "true");
-  assert.equal(
-    await panel.getAttribute("aria-labelledby"),
-    await ai.getAttribute("id"),
-  );
-  assert.ok(await ai.evaluate((button) => document.activeElement === button));
-  assert.match(
-    await panel.locator("a").getAttribute("href"),
-    /arena-self-driving$/,
-  );
-  await panel.locator("img").evaluate((img) => img.decode());
-  await capture(".bio", "arena");
-  assert.ok(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  );
-  await page.keyboard.press("Home");
-  assert.equal(await web.getAttribute("aria-selected"), "true");
-  assert.match(
-    await panel.locator("a").getAttribute("href"),
-    /ashapur_customer$/,
-  );
-  await ai.click();
-  assert.equal(await panel.getAttribute("id"), "ai-example");
-  await web.click();
-  const details = page.locator(".background-notes");
-  const summary = details.locator("summary");
-  await summary.click();
-  assert.ok(await details.locator("dl").isVisible());
-  await summary.click();
-  assert.ok(await details.locator("dl").isHidden());
+async function albumPass() {
+  const page = await openPage("reduce");
+  const gallery = page.locator(".lightbox");
+  const stage = gallery.locator(".album-stage");
+  const caption = gallery.locator("figcaption");
+  const next = gallery.getByRole("button", { name: "Next photo" });
+  const previous = gallery.getByRole("button", { name: "Previous photo" });
+  const firstPrint = page.locator(".prints button").first();
+  const video = stage.locator("video");
+
+  async function waitForPhoto(name) {
+    await page.waitForFunction(
+      (name) => {
+        const photo = document.querySelector(".album-stage img:not(.outgoing)");
+        return (
+          !photo.hidden &&
+          photo.src.endsWith(name + ".webp") &&
+          photo.naturalWidth > 0
+        );
+      },
+      name,
+      { timeout: 5000 },
+    );
+  }
+  for (const [width, height] of [
+    [1440, 860],
+    [390, 844],
+    [844, 390],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await firstPrint.click();
+    await waitForPhoto("campus");
+    const position = await next.boundingBox();
+    assert.ok(position.y + position.height <= height);
+    await next.click();
+    await waitForPhoto("webathon");
+    assert.match(await caption.textContent(), /Web-a-thon/);
+    assert.equal(await stage.locator(".outgoing").count(), 0);
+    await previous.click();
+    await waitForPhoto("campus");
+    await previous.click();
+    assert.ok(await video.isVisible());
+    const now = await next.boundingBox();
+    assert.ok(
+      Math.abs(now.y - position.y) < 2,
+      "Keep album controls still at " + width,
+    );
+    await page.keyboard.press("Escape");
+    await gallery.waitFor({ state: "hidden" });
+    assert.ok(await video.evaluate((el) => el.paused));
+    assert.ok(await firstPrint.evaluate((el) => el === document.activeElement));
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await firstPrint.click();
+    await waitForPhoto("campus");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await waitForPhoto("build");
+    await stage.evaluate((el) => {
+      const touch = (type, x) =>
+        new TouchEvent(type, {
+          bubbles: true,
+          [type === "touchstart" ? "touches" : "changedTouches"]: [
+            new Touch({ identifier: 1, target: el, clientX: x, clientY: 90 }),
+          ],
+        });
+      el.dispatchEvent(touch("touchstart", 220));
+      el.dispatchEvent(touch("touchend", 65));
+    });
+    await waitForPhoto("night");
+    await stage.evaluate((el) =>
+      Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+    );
+    assert.equal(await stage.locator(".outgoing").count(), 0);
+    await page.screenshot({ path: output + "/album" + width + ".jpg" });
+    await gallery.getByRole("button", { name: "Close photo" }).click();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    console.log("Gallery", width);
+  }
+  await page.close();
 }
 
 async function layoutPass() {
@@ -157,7 +197,6 @@ async function layoutPass() {
     await page.locator(".backdrop").evaluate((image) => image.decode());
     await capture(".studio", "desk");
     await capture(".bio", "bio");
-    await checkExamples(page, capture);
     const panels = page.locator(".records details");
     const heights = await panels.evaluateAll((nodes) =>
       nodes.map((el) => el.offsetHeight),
@@ -195,6 +234,7 @@ async function layoutPass() {
 }
 
 try {
+  await albumPass();
   await filmPass();
   await layoutPass();
   assert.deepEqual(errors, []);

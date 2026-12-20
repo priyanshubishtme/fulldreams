@@ -1,4 +1,5 @@
 import { arrows } from "./controls.js";
+import { createAlbumViewer } from "./album-viewer.js";
 
 const moments = [
   [
@@ -79,37 +80,28 @@ export function setupAlbum() {
   const album = document.querySelector("#photos");
   const prints = album.querySelector(".prints");
   const dialog = album.querySelector("dialog");
-  const image = dialog.querySelector("img");
-  const video = dialog.querySelector("video");
-  const caption = dialog.querySelector("figcaption");
+  const viewer = createAlbumViewer(dialog);
   let index = 0;
   const update = arrows(dialog, "photo", (direction) => {
-    open((index + direction + moments.length) % moments.length);
+    open((index + direction + moments.length) % moments.length, direction);
   });
-  function open(next) {
+
+  function open(next, direction = 0) {
     index = next;
     const [name, title, where, alt] = moments[index];
-    const film = name === "stage" || name === "presentation";
-    image.hidden = film;
-    video.hidden = !film;
-    video.pause();
-    if (!dialog.open) dialog.showModal();
-    if (film) {
-      video.src =
-        name === "stage"
-          ? "assets/events/innovista.mp4"
-          : "assets/events/presentation.mp4";
-      video.poster = "assets/events/" + name + ".webp";
-      video.currentTime = 0;
-      video.play().catch(() => {});
-    } else {
-      image.src = "assets/events/" + name + ".webp";
-      image.alt = alt;
-    }
-    caption.textContent = title.replace(" · Play film", "") + " · " + where;
+    const movies = { stage: "innovista", presentation: "presentation" };
+    const movie = movies[name];
+    viewer.show(
+      {
+        poster: "assets/events/" + name + ".webp",
+        source: movie ? "assets/events/" + movie + ".mp4" : null,
+        caption: title.replace(" · Play film", "") + " · " + where,
+        alt,
+      },
+      direction,
+    );
     update(index, moments.length);
   }
-  dialog.addEventListener("close", () => video.pause());
   moments.forEach(([name, title, where, alt], i) => {
     const button = document.createElement("button");
     const photo = document.createElement("img");

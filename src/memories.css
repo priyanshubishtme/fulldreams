@@ -153,7 +153,7 @@ dialog h3 {
   background: #fffdf3;
   transform: rotate(-3deg);
   box-shadow: 0 12px 24px #3d221c33;
-  transition: transform 0.28s;
+  position: relative;
 }
 .prints button:nth-child(even) {
   transform: rotate(4deg) translateY(9%);
@@ -176,12 +176,6 @@ dialog h3 {
 .prints button:last-child img {
   aspect-ratio: 1.35;
 }
-.prints button:hover,
-.prints button:focus-visible {
-  transform: translateY(-8px) scale(1.09);
-  position: relative;
-  z-index: 2;
-}
 .prints span {
   display: block;
   font:
@@ -189,33 +183,165 @@ dialog h3 {
     cursive;
   padding: 9px 0 4px;
 }
+
+/* Keep the photos in their own columns as they enter the viewport.
+   A small lift replaces the opposing sideways sweeps. */
+.prints button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prints button {
+    transition:
+      transform 280ms cubic-bezier(0.22, 0.7, 0.3, 1),
+      box-shadow 240ms ease;
+  }
+  @media (hover: hover) {
+    .prints button:hover {
+      transform: translateY(-4px) rotate(0deg) scale(1.025);
+      box-shadow: 0 16px 30px #3d221c44;
+      z-index: 2;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .prints button {
+      animation: print-arrival linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 48%;
+    }
+    @keyframes print-arrival {
+      from {
+        opacity: 0.55;
+        translate: 0 14px;
+      }
+    }
+  }
+}
+
 .lightbox {
   background: transparent;
-  color: white;
-  width: min(96vw, 1150px);
+  color: var(--cream);
+  width: min(94vw, 1150px);
   padding: 0;
   max-height: 100svh;
+  overscroll-behavior: contain;
+  border-radius: 0;
 }
+
+.lightbox::backdrop {
+  background: #02171dee;
+  backdrop-filter: blur(5px);
+}
+
 .lightbox form {
   justify-content: flex-end;
+  padding-bottom: 6px;
+}
+.lightbox form button,
+.lightbox .arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #fff4d44a;
+  border-radius: 50%;
+  color: var(--cream);
+}
+.lightbox button:focus-visible {
+  outline-offset: -4px;
+}
+.lightbox button:hover {
+  background: #fff4d418;
 }
 .lightbox figure {
   margin: 0;
   text-align: center;
 }
-.lightbox img,
-.lightbox video {
+.album-stage {
+  position: relative;
+  height: clamp(150px, calc(100svh - 210px), 72svh);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.album-stage img,
+.album-stage video {
+  grid-area: 1/1;
   max-width: 100%;
-  max-height: 64svh;
+  max-height: 100%;
   object-fit: contain;
+  border-radius: 4px;
+}
+.album-stage video {
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+.album-stage .outgoing {
+  pointer-events: none;
+  z-index: -1;
 }
 .lightbox figcaption {
-  margin: 12px 0;
-  font-size: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-wrap: balance;
+  min-height: 4.4em;
+  line-height: 1.45;
+  margin: 8px 0;
+  font-size: clamp(14px, 1.2vw, 19px);
 }
 .lightbox .arrows {
   justify-content: center;
-  margin: 15px 0;
+  margin: 0 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .lightbox {
+    width: 98vw;
+    padding: 0 52px;
+  }
+  .lightbox form {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+  }
+  .lightbox .arrows button {
+    position: absolute;
+    top: calc(50% - 22px);
+  }
+  .lightbox .arrows button:first-child {
+    left: 0;
+  }
+  .lightbox .arrows button:last-child {
+    right: 0;
+  }
+  .album-stage {
+    height: calc(100svh - 96px);
+  }
+  .lightbox figcaption {
+    font-size: 13px;
+    min-height: 3em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox button {
+    transition: background-color 160ms ease;
+  }
+  .lightbox[open]::backdrop {
+    animation: album-backdrop 180ms ease-out;
+  }
+  @keyframes album-backdrop {
+    from {
+      opacity: 0;
+    }
+  }
 }
 @media (max-width: 760px) {
   .binding {

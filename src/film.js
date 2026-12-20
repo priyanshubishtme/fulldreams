@@ -18,25 +18,6 @@ function addLeaves(container) {
     container.append(leaf);
   }
 }
-function addFrames(container) {
-  const images = [
-    "webathon",
-    "lab",
-    "medals",
-    "campus",
-    "graphite",
-    "hall",
-    "team",
-    "innovista",
-  ];
-  for (const name of images) {
-    const img = new Image();
-    img.src = "assets/events/" + name + ".webp";
-    img.alt = "";
-    container.append(img);
-  }
-}
-
 export function setupFilm() {
   const film = document.querySelector(".film");
   const replay = document.querySelector(".replay");
@@ -76,7 +57,7 @@ export function setupFilm() {
     if (film.open) return;
     if (!built) {
       addLeaves(film.querySelector(".leaves"));
-      addFrames(film.querySelector(".filmstrip"));
+
       built = true;
     }
     film.showModal();

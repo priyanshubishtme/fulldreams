@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="src/story.css" />
     <link rel="stylesheet" href="src/info.css" />
     <link href="src/gallery.css" rel="stylesheet" />
+    <link rel="stylesheet" href="src/memories.css" />
   </head>
   <body>
     <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -42,7 +43,7 @@
         <a href="#home" aria-current="location">Home</a>
         <a href="#work">Work</a>
         <a href="#story">Story</a>
-        <a href="#info">Info</a>
+        <a href="#photos">Photos</a><a href="#info">Info</a>
       </nav>
       <a class="talk" href="mailto:priyanshubisht.dev@gmail.com"
         >Let’s talk <svg><use href="#out" /></svg
@@ -149,8 +150,59 @@
         </div>
       </section>
       <section id="story" class="scene" aria-labelledby="story-title">
-        <h2 id="story-title" class="section-label">My Story</h2>
+        <div class="binding">
+          <h2 id="story-title" class="section-label">My Story</h2>
+          <button class="search-pages" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" /></svg
+            >Find a page
+          </button>
+        </div>
+        <dialog class="contents" aria-labelledby="contents-title">
+          <form method="dialog">
+            <h3 id="contents-title">Find a page</h3>
+            <button aria-label="Close search">×</button>
+          </form>
+          <input
+            type="search"
+            aria-label="Page number, event or keyword"
+            placeholder="Try Bhimtal, AI or page 3"
+            autofocus
+          />
+          <p role="status"></p>
+          <div class="results"></div>
+        </dialog>
         <div class="book" aria-live="polite" aria-atomic="true"></div>
+      </section>
+      <section id="photos" aria-labelledby="photos-title">
+        <div class="album-title">
+          <div>
+            <p class="section-label">Campus life</p>
+            <h2 id="photos-title">Between classes</h2>
+          </div>
+          <p>
+            From Web-a-thon in 2024 to Innovista in 2026. These are the people I
+            built things with and the rooms we stayed in for hours.
+          </p>
+        </div>
+        <div class="prints"></div>
+        <dialog class="lightbox" aria-label="Event album">
+          <form method="dialog">
+            <button aria-label="Close photo">×</button>
+          </form>
+          <figure>
+            <img alt="" /><video
+              controls
+              playsinline
+              muted
+              preload="none"
+              aria-label="Silent footage from the Innovista awards stage"
+              src="assets/events/innovista.mp4"
+            ></video>
+            <figcaption></figcaption>
+          </figure>
+        </dialog>
       </section>
       <section id="info" aria-labelledby="info-title">
         <div class="studio">

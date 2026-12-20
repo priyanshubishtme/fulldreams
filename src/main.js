@@ -21,3 +21,6 @@ cover.addEventListener("pointerleave", () =>
 setupWork(document.querySelector("#work"));
 setupStory(document.querySelector("#story"));
 setupInfo();
+
+import { setupAlbum } from "./album.js";
+setupAlbum();

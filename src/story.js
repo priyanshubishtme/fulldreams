@@ -1,3 +1,4 @@
+import { setupSearch } from "./search.js";
 import { chapters } from "./chapters.js";
 import { landscape } from "./landscape.js";
 import { arrows, number, revealOnce } from "./controls.js";
@@ -20,6 +21,14 @@ function createSpread(chapter, index) {
   const folio = document.createElement("span");
   folio.textContent = number(index + 1);
   folio.className = "folio";
+  if (chapter.photo) {
+    const print = document.createElement("img");
+    print.src = "assets/events/" + chapter.photo + ".webp";
+    print.className = "keepsake";
+    print.alt = chapter.label;
+    print.loading = "lazy";
+    spread.append(print);
+  }
   spread.append(paragraph, folio);
   return spread;
 }
@@ -72,8 +81,13 @@ export function setupStory(section) {
   );
   let current = 0;
   let turning = false;
-  const update = arrows(section, "chapter", async (direction) => {
-    const next = current + direction;
+  const update = arrows(section, "chapter", (direction) =>
+    go(current + direction),
+  );
+  setupSearch(section, () => current, go);
+  async function go(next) {
+    const direction = Math.sign(next - current);
+    if (!direction) return;
     if (turning || !spreads[next]) return;
     const oldPage = spreads[current];
     const newPage = spreads[next];
@@ -96,7 +110,7 @@ export function setupStory(section) {
         { duration: 350 },
       );
     }
-  });
+  }
   book.append(spreads[0]);
   update(0, spreads.length, false);
   revealOnce(section);

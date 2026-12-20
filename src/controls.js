@@ -19,6 +19,7 @@ export function arrows(element, label, change) {
   element.append(controls);
 
   element.addEventListener("keydown", (event) => {
+    if (event.target.closest(".contents")) return;
     if (event.altKey || event.metaKey || event.ctrlKey) return;
     if (event.key === "ArrowLeft") change(-1);
     if (event.key === "ArrowRight") change(1);
@@ -28,7 +29,10 @@ export function arrows(element, label, change) {
   element.addEventListener(
     "touchstart",
     (event) => {
-      origin = event.touches.length === 1 ? event.touches[0] : null;
+      origin =
+        !event.target.closest(".contents") && event.touches.length === 1
+          ? event.touches[0]
+          : null;
     },
     { passive: true },
   );

@@ -1,4 +1,7 @@
 import { setupAudio } from "./sound.js";
+import { setupWork } from "./work.js";
+import { setupStory } from "./story.js";
+import { setupInfo } from "./info.js";
 
 setupAudio(document.querySelector(".sound"));
 
@@ -15,7 +18,6 @@ cover.addEventListener("pointermove", (event) => {
 cover.addEventListener("pointerleave", () =>
   cover.style.removeProperty("--shift"),
 );
-import { setupWork } from "./work.js";
 setupWork(document.querySelector("#work"));
-import { setupStory } from "./story.js";
 setupStory(document.querySelector("#story"));
+setupInfo();

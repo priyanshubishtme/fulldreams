@@ -15,6 +15,7 @@
     <script type="module" src="src/main.js"></script>
     <link rel="stylesheet" href="src/work.css" />
     <link rel="stylesheet" href="src/story.css" />
+    <link rel="stylesheet" href="src/info.css" />
   </head>
   <body>
     <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -143,6 +144,92 @@
       <section id="story" class="scene" aria-labelledby="story-title">
         <h2 id="story-title" class="section-label">My Story</h2>
         <div class="book" aria-live="polite" aria-atomic="true"></div>
+      </section>
+      <section id="info" aria-labelledby="info-title">
+        <div class="studio">
+          <img
+            loading="lazy"
+            class="backdrop"
+            src="assets/studio.webp"
+            alt="Illustrated mountain workspace at sunset"
+          />
+          <div class="clouds" aria-hidden="true"></div>
+          <div class="intro">
+            <p class="category">Rudrapur · Uttarakhand, India</p>
+            <h2 id="info-title">I’m Priyanshu<br />Bisht.</h2>
+            <p>
+              I build web apps, study how machines learn and share what I figure
+              out along the way.
+            </p>
+            <a class="read" href="#background"
+              >More about me <svg><use href="#down" /></svg
+            ></a>
+          </div>
+        </div>
+        <div class="bio" id="background">
+          <div>
+            <h3>What I do</h3>
+            <p>
+              At ElvoraGo, I work with clients to understand what they need.
+              Then I build the screens, APIs and databases that bring the
+              product together.
+            </p>
+            <p>
+              Outside work, I like walking younger students through the parts of
+              coding that once tripped me up.
+            </p>
+          </div>
+          <dl>
+            <dt>Experience</dt>
+            <dd>
+              Software Engineer Intern · ElvoraGo<small
+                >Since September 2026</small
+              >
+            </dd>
+            <dt>Education</dt>
+            <dd>
+              BCA in AI &amp; Data Science<small
+                >Graphic Era Hill University · 2024–2027</small
+              >
+            </dd>
+            <dt>Toolkit</dt>
+            <dd>JavaScript, React, Node.js, Java, Python, MySQL, Git</dd>
+            <dt>Recognition</dt>
+            <dd>
+              CodeCraft 2025 · First place<small
+                >Design Spark 2026 · Runner-up</small
+              >
+            </dd>
+          </dl>
+        </div>
+        <footer>
+          <h3>
+            Let’s talk <svg><use href="#out" /></svg>
+          </h3>
+          <div class="email">
+            <a href="mailto:priyanshubisht.me@gmail.com"
+              >priyanshubisht.me@gmail.com</a
+            >
+            <button type="button" aria-label="Copy email address">
+              <svg viewBox="0 0 24 24">
+                <rect x="8" y="8" width="13" height="13" rx="3" />
+                <path d="M16 5Q16 3 13 3H6Q3 3 3 6V14Q3 16 5 16" />
+              </svg>
+            </button>
+            <span role="status"></span>
+          </div>
+          <div class="end">
+            <div class="links">
+              <a href="https://github.com/priyanshubishtme">GitHub</a>
+              <a href="https://linkedin.com/in/priyanshubishtme">LinkedIn</a>
+              <a href="https://instagram.com/priyanshubishtme">Instagram</a>
+              <a href="https://youtube.com/@priyanshubishtme">YouTube</a>
+            </div>
+            <a class="top" href="#home"
+              >Back to top <svg><use href="#down" /></svg
+            ></a>
+          </div>
+        </footer>
       </section>
     </main>
   </body>

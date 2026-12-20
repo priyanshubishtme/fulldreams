@@ -1,10 +1,12 @@
 @font-face {
   font-family: DM;
+  font-weight: 100 1000;
   src: url(../assets/dmsans.ttf);
   font-display: swap;
 }
 @font-face {
   font-family: Caveat;
+  font-weight: 400 700;
   src: url(../assets/caveat.ttf);
   font-display: swap;
 }
@@ -354,7 +356,7 @@ h1 img {
   }
   .poster {
     top: 34%;
-    width: 91vw;
+    width: min(91vw, 62svh);
   }
   h1 img {
     height: 26cqw;
@@ -373,7 +375,7 @@ h1 img {
     letter-spacing: 0.15em;
   }
   .portrait {
-    height: min(55svh, 128vw);
+    height: min(54svh, 128vw);
     bottom: 0;
   }
   .base {
@@ -399,7 +401,7 @@ h1 img {
   }
   .poster {
     top: 38%;
-    width: min(80vw, 83svh);
+    width: min(91vw, 62svh);
   }
   .portrait {
     height: 47svh;
@@ -414,5 +416,11 @@ h1 img {
   *:after {
     transition-duration: 0s !important;
     animation: none !important;
+  }
+}
+@media (min-width: 681px) and (max-width: 950px) and (min-aspect-ratio: 4/5) {
+  .brand {
+    font-size: 0;
+    gap: 0;
   }
 }

@@ -1,0 +1,229 @@
+#work {
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    #38545a,
+    #06151b 40%,
+    #020e15 74%
+  );
+  padding: 0;
+  min-height: max(100svh, 740px);
+  display: block;
+}
+#work-title {
+  position: absolute;
+  top: 4%;
+  left: var(--edge);
+  z-index: 3;
+}
+.rotation,
+.resume-wall {
+  font-size: 14px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.rotation {
+  position: absolute;
+  right: var(--edge);
+  top: calc(4% - 14px);
+  z-index: 3;
+}
+.room {
+  --radius: min(78vw, 140svh);
+  position: absolute;
+  inset: 10% 0 21%;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.room:active {
+  cursor: grabbing;
+}
+.wall {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--radius) * 1.04);
+  perspective-origin: 50% 41%;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 9% 78%, transparent 100%);
+}
+.panel {
+  position: absolute;
+  left: 50%;
+  top: 41%;
+  width: calc(var(--radius) * 0.31677);
+  height: 27%;
+  border: 3px solid #020e15;
+  background: #021016;
+  color: white;
+  overflow: hidden;
+  transition:
+    filter 0.25s,
+    box-shadow 0.35s;
+  filter: brightness(0.78);
+}
+.panel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 27%;
+  pointer-events: none;
+}
+.panel img[data-art="zen"] {
+  object-fit: contain;
+  background: #f9efe2;
+}
+.panel span {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #01070cf5);
+  padding: 32px 12px 10px;
+  text-align: left;
+  font-size: clamp(13px, 1.24vw, 23px);
+  letter-spacing: -0.02em;
+}
+.panel:hover,
+.panel:focus-visible,
+.panel[aria-pressed="true"] {
+  filter: brightness(1.1);
+}
+.panel:focus-visible {
+  outline-offset: -4px;
+}
+.panel[aria-pressed="true"] {
+  border-color: #ffdfa2;
+  box-shadow: 0 0 32px #ffe8a680;
+}
+.wall:has([aria-pressed="true"])
+  .panel:not(:hover, [aria-pressed="true"], :focus-visible) {
+  filter: brightness(0.48);
+}
+.viewer {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: -4%;
+  height: 44%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 16px 9px #000a);
+}
+.detail {
+  position: absolute;
+  inset: auto var(--edge) 4%;
+  display: grid;
+  align-items: end;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16vw;
+}
+.detail h3 {
+  font-weight: 500;
+  font-size: clamp(32px, 3.45vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.description {
+  font-size: clamp(14px, 1.1vw, 20px);
+}
+.resume-wall {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.detail [hidden] {
+  display: none;
+}
+#work .stack {
+  font-size: 11px;
+}
+#work:not(.chosen) .detail {
+  display: block;
+  text-align: center;
+  bottom: 7%;
+}
+#work:not(.chosen) .description {
+  margin: 12px auto 0;
+}
+#work:not(.chosen) h3 {
+  font:
+    500 clamp(32px, 3.25vw, 62px) Caveat,
+    cursive;
+}
+@media (max-width: 900px) {
+  .room {
+    --radius: 104vw;
+    bottom: 26%;
+  }
+  .detail {
+    gap: 14px 5vw;
+    bottom: 8%;
+  }
+  .resume-wall {
+    bottom: -55px;
+  }
+}
+@media (max-width: 650px) {
+  #work {
+    min-height: max(100svh, 830px);
+  }
+  #work-title {
+    font-size: 10px;
+  }
+  #work-title:before,
+  #work-title:after {
+    display: none;
+  }
+  .room {
+    --radius: 143vw;
+    bottom: 36%;
+    top: 8%;
+  }
+  .panel {
+    border-width: 2px;
+  }
+  .panel span {
+    font-size: 12px;
+    padding: 24px 6px 8px;
+  }
+  .detail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    bottom: 8%;
+    text-align: center;
+  }
+  .resume-wall {
+    white-space: nowrap;
+  }
+  #work:not(.chosen) .detail {
+    bottom: 16%;
+  }
+  #work .stack {
+    font-size: 10px;
+  }
+  .viewer {
+    height: 39%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #work.revealed .wall {
+    animation: fly-in 1.15s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  #work.revealed .viewer {
+    animation: step-in 0.65s 0.32s backwards;
+  }
+  @keyframes fly-in {
+    from {
+      transform: perspective(1400px) rotateX(-64deg) rotateZ(25deg) scale(2.8);
+      opacity: 0;
+    }
+  }
+  @keyframes step-in {
+    from {
+      translate: 0 75%;
+      opacity: 0;
+    }
+  }
+}

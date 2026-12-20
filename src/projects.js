@@ -54,4 +54,59 @@ export const projects = [
       "An earlier portfolio you can walk through. Each stop in a small foothill town opens a different part of my work, with a simpler view for devices that struggle with 3D.",
     stack: ["Three.js", "Rapier", "Vite"],
   },
+  {
+    title: "Stardela",
+    repo: "stardela",
+    image: "binary",
+    category: "Daily puzzles",
+    description:
+      "Two colours, one grid. In Colour Binary, the trick is figuring out which squares you can fill without guessing. Stardela also includes Guzzle and three difficulty levels.",
+    stack: ["React", "TypeScript", "Vitest"],
+    caption: "Project illustration",
+    alt: "Stardela illustration",
+  },
+  {
+    title: "AccessFix",
+    repo: "AccessFix",
+    image: "access",
+    category: "Accessibility",
+    description:
+      "Paste HTML and check the page for accessibility issues. AccessFix shows the proposed source change in a separate preview and runs the check again.",
+    stack: ["HTML", "WCAG 2.2", "Source fixes"],
+    caption: "Project illustration",
+    alt: "AccessFix illustration",
+  },
+  {
+    title: "Nexus",
+    repo: "nexus",
+    image: "nexus",
+    category: "Personal tools",
+    description:
+      "I wanted my notes, habits and unfinished projects in one place. Nexus keeps them on the device and lets me connect ideas in a knowledge graph.",
+    stack: ["Local storage", "Flashcards", "Journaling"],
+    caption: "Project illustration",
+    alt: "Nexus illustration",
+  },
+  {
+    title: "Yojana Sahayak",
+    repo: "yozna-sahayak",
+    image: "yojana",
+    category: "Public services",
+    description:
+      "A way to find government schemes, check eligibility and follow the answer back to an official document.",
+    stack: ["Search", "Eligibility", "Source documents"],
+    caption: "Project illustration",
+    alt: "Yojana Sahayak illustration",
+  },
+  {
+    title: "LeadFinder",
+    repo: "LeadFinder",
+    image: "finder",
+    category: "Research tools",
+    description:
+      "Search for local businesses, score the results and export a shortlist. Each person can revisit their own searches and downloads.",
+    stack: ["TanStack Start", "Supabase", "Razorpay"],
+    caption: "Project illustration",
+    alt: "LeadFinder illustration",
+  },
 ];

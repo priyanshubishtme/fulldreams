@@ -10,15 +10,22 @@
       content="Explore Priyanshu Bisht’s portfolio of web apps, experiments in machine learning, and the stories behind them. Built in Uttarakhand, India."
     />
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="preload" as="image" href="assets/cover.webp" />
+    <link rel="preload" as="image" href="assets/priyanshu.webp" />
     <link rel="stylesheet" href="src/cover.css" />
     <script type="module" src="src/main.js"></script>
     <link rel="stylesheet" href="src/work.css" />
     <link rel="stylesheet" href="src/story.css" />
     <link rel="stylesheet" href="src/info.css" />
+    <link href="src/gallery.css" rel="stylesheet" />
   </head>
   <body>
     <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <clipPath id="silhouette" clipPathUnits="objectBoundingBox">
+        <path
+          transform="scale(.00148148 .00111111)"
+          d="M237 900L235 811 231 750Q227 729 233 696L237 625Q239 593 249 563L231 552 244 455Q249 410 306 407L312 392 321 389 298 384 292 375 291 369 288 359 287 346Q279 345 282 338L292 318 282 309 286 284Q280 268 292 260L311 249 350 243Q382 237 390 263L402 283Q414 309 391 348L379 371 380 380 403 404Q404 413 443 421Q464 424 470 460L486 541 490 582 469 586 471 636Q469 660 434 754Q444 783 416 782L416 801Q422 836 406 900H338L330 856 317 900Z"
+        />
+      </clipPath>
       <symbol id="out" viewBox="0 0 24 24">
         <path d="M5 19 19 5M5 5h14v14" />
       </symbol>
@@ -37,7 +44,7 @@
         <a href="#story">Story</a>
         <a href="#info">Info</a>
       </nav>
-      <a class="talk" href="mailto:priyanshubisht.me@gmail.com"
+      <a class="talk" href="mailto:priyanshubisht.dev@gmail.com"
         >Let’s talk <svg><use href="#out" /></svg
       ></a>
     </header>
@@ -46,7 +53,7 @@
         <div class="light"></div>
         <div class="poster">
           <div class="note">
-            Hey, I’m Priyanshu!
+            Rudrapur, India
             <svg viewBox="0 0 120 60" aria-hidden="true">
               <path
                 d="M3 9C23 37 59 30 49 12C37 -6 18 45 111 38M93 25Q102 29 114 38L98 52"
@@ -71,8 +78,8 @@
         </div>
         <img
           class="portrait"
-          src="assets/cover.webp"
-          alt="Illustrated avatar of Priyanshu in a black T-shirt"
+          src="assets/priyanshu.webp"
+          alt="Priyanshu Bisht at Prakuti"
           fetchpriority="high"
         />
         <div class="base">
@@ -121,14 +128,11 @@
       </section>
       <section id="work" class="scene" aria-labelledby="work-title">
         <h2 class="section-label" id="work-title">Selected work</h2>
-        <div class="room" aria-hidden="true">
+        <button class="rotation" type="button">Pause rotation</button>
+        <div class="room" role="group" aria-label="Project screens">
           <div class="wall"></div>
+          <img src="assets/viewer.webp" class="viewer" alt="" />
         </div>
-        <figure class="screen">
-          <img alt="" loading="lazy" />
-          <figcaption></figcaption>
-          <img src="assets/viewer.svg" class="viewer" alt="" />
-        </figure>
         <div class="detail" aria-live="polite" aria-atomic="true">
           <div>
             <p class="category"></p>
@@ -139,6 +143,9 @@
             >View on GitHub <svg><use href="#out" /></svg
           ></a>
           <p class="stack"></p>
+          <button type="button" class="resume-wall" hidden>
+            Back to all screens
+          </button>
         </div>
       </section>
       <section id="story" class="scene" aria-labelledby="story-title">
@@ -156,10 +163,10 @@
           <div class="clouds" aria-hidden="true"></div>
           <div class="intro">
             <p class="category">Rudrapur · Uttarakhand, India</p>
-            <h2 id="info-title">I’m Priyanshu<br />Bisht.</h2>
+            <h2 id="info-title">Behind the<br />screen.</h2>
             <p>
-              I build web apps, study how machines learn and share what I figure
-              out along the way.
+              I split my time between client work, classes and teaching a car to
+              drive. The car lives in a simulator.
             </p>
             <a class="read" href="#background"
               >More about me <svg><use href="#down" /></svg
@@ -207,8 +214,8 @@
             Let’s talk <svg><use href="#out" /></svg>
           </h3>
           <div class="email">
-            <a href="mailto:priyanshubisht.me@gmail.com"
-              >priyanshubisht.me@gmail.com</a
+            <a href="mailto:priyanshubisht.dev@gmail.com"
+              >priyanshubisht.dev@gmail.com</a
             >
             <button type="button" aria-label="Copy email address">
               <svg viewBox="0 0 24 24">

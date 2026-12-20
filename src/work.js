@@ -1,78 +1,165 @@
-import { projects } from "./projects.js";
-import { arrows, revealOnce } from "./controls.js";
-
-const tiles = [
-  ["town", "links", "night"],
-  ["board", "arena", "orders"],
-  ["milk", "night", "town"],
-  ["links", "town", "zen"],
-  ["night", "orders", "arena"],
-  ["zen", "milk", "board"],
-  ["arena", "links", "town"],
-];
-
-function buildWall(wall) {
-  tiles.forEach((images, column) => {
-    const strip = document.createElement("div");
-    strip.className = "strip";
-    const offset = column - Math.floor(tiles.length / 2);
-    strip.style.setProperty("--angle", offset * -13 + "deg");
-    for (const name of images) {
-      const tile = document.createElement("img");
-      tile.src = "assets/work/" + name + ".webp";
-      tile.alt = "";
-      tile.loading = "lazy";
-      strip.append(tile);
-    }
-    wall.append(strip);
-  });
-}
+import { revealOnce } from "./controls.js";
+import {
+  makeScreens,
+  positionScreens,
+  relativeAngle,
+  bindDrag,
+} from "./theatre.js";
 
 export function setupWork(section) {
-  buildWall(section.querySelector(".wall"));
-  const detail = section.querySelector(".detail");
-  const screen = section.querySelector(".screen");
+  const room = section.querySelector(".room");
+  const wall = section.querySelector(".wall");
+  const { screens, arc } = makeScreens(wall);
+  const rotation = section.querySelector(".rotation");
+  const resume = section.querySelector(".resume-wall");
   const copy = section.querySelector(".description");
   const heading = section.querySelector("h3");
   const git = section.querySelector(".repository");
   const stack = section.querySelector(".stack");
   const category = section.querySelector(".category");
-  const caption = section.querySelector("figcaption");
-  const preview = screen.querySelector("img");
-  const motion = matchMedia("(prefers-reduced-motion:no-preference)");
-  let index = 0;
-  const update = arrows(section, "project", (direction) => {
-    index = (index + direction + projects.length) % projects.length;
-    render();
-    if (motion.matches) {
-      screen.animate(
-        [
-          {
-            opacity: 0.25,
-            transform: "scale(.82) rotateY(" + direction * 12 + "deg)",
-          },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 450, easing: "cubic-bezier(.17,.88,.3,1)" },
-      );
-      detail.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 350 });
-    }
-  });
+  const motion = matchMedia("(prefers-reduced-motion:reduce)");
+  let angle = 0;
+  let offset = 0;
+  let selected;
+  let paused = motion.matches;
+  let visible = false;
+  let lastTime;
+  let request;
+  let waitUntil = 0;
+  let dragging = false;
 
   function render() {
-    const project = projects[index];
-    heading.textContent = project.title;
-    category.textContent = project.category;
-    copy.textContent = project.description;
-    stack.textContent = project.stack.join("  ·  ");
-    git.href = "https://github.com/priyanshubishtme/" + project.repo;
-    git.setAttribute("aria-label", "View " + project.title + " on GitHub");
-    preview.src = "assets/work/" + project.image + ".webp";
-    preview.alt = project.alt;
-    preview.dataset.image = project.image;
-    caption.textContent = project.caption;
-    update(index, projects.length);
+    positionScreens(screens, angle, selected, offset);
+    const distance = selected
+      ? Math.abs(relativeAngle(selected.angle - angle))
+      : 0;
+    if (selected) {
+      const factor = Math.max(
+        0,
+        1 - distance / arc - Math.abs(offset - selected.row),
+      );
+      selected.button.style.transform += " scale(" + (1 + factor * 0.58) + ")";
+    }
   }
-  render();
+
+  function tick(time) {
+    request = null;
+    if (!visible) return;
+    const elapsed = Math.min(48, time - (lastTime ?? time));
+    lastTime = time;
+    let moving = false;
+    if (selected) {
+      const remaining = relativeAngle(selected.angle - angle);
+      const factor = motion.matches ? 1 : 1 - Math.exp(-elapsed / 106);
+      angle += remaining * factor;
+      offset += (selected.row - offset) * factor;
+      moving =
+        Math.abs(remaining) > 0.02 || Math.abs(offset - selected.row) > 0.002;
+    } else if (!dragging && !paused) {
+      if (time > waitUntil) angle = (angle + elapsed * 0.0033) % 360;
+      moving = true;
+    }
+    render();
+    if (moving) play();
+  }
+  function play() {
+    if (visible && request == null) request = requestAnimationFrame(tick);
+  }
+
+  function show(screen) {
+    if (selected) selected.button.setAttribute("aria-pressed", "false");
+    selected = screen;
+    section.classList.toggle("chosen", !!screen);
+    rotation.hidden = !!screen;
+    for (const el of [git, stack, category, resume]) el.hidden = !screen;
+    if (screen) {
+      const project = screen.project;
+      screen.button.setAttribute("aria-pressed", "true");
+      heading.textContent = project.title;
+      copy.textContent = project.description;
+      stack.textContent = project.stack.join(" · ");
+      category.textContent = project.category;
+      git.href = "https://github.com/priyanshubishtme/" + project.repo;
+      git.setAttribute("aria-label", "View " + project.title + " on GitHub");
+    } else {
+      heading.textContent = "Pick a screen";
+      copy.textContent =
+        "Drag to look around. Select any project to see what I built.";
+      offset = 0;
+    }
+    render();
+    play();
+  }
+  function updateRotation() {
+    rotation.textContent = paused ? "Start rotation" : "Pause rotation";
+    play();
+  }
+  rotation.addEventListener("click", () => {
+    paused = !paused;
+    updateRotation();
+  });
+  motion.addEventListener("change", () => {
+    paused = motion.matches;
+    updateRotation();
+  });
+  resume.addEventListener("click", () => {
+    show(null);
+    rotation.focus({ preventScroll: true });
+  });
+  screens.forEach((screen) => {
+    screen.button.addEventListener("click", () =>
+      show(screen === selected ? null : screen),
+    );
+  });
+  bindDrag(
+    room,
+    (amount) => {
+      dragging = true;
+      if (selected) show(null);
+      angle += amount * (room.clientWidth > 900 ? 74 : 43);
+      render();
+    },
+    () => {
+      dragging = false;
+      waitUntil = performance.now() + 1300;
+      play();
+    },
+  );
+
+  room.addEventListener("focusin", (event) => {
+    if (event.target.matches(":focus-visible")) {
+      paused = true;
+      updateRotation();
+    }
+  });
+  section.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && selected) {
+      show(null);
+      rotation.focus({ preventScroll: true });
+      return;
+    }
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 3, ArrowUp: -3 }[
+      event.key
+    ];
+    if (!step) return;
+    event.preventDefault();
+    const current = selected ?? screens.find((s) => s.button.tabIndex === 0);
+    const next = screens.find(
+      (s) =>
+        s.row === 0 &&
+        s.col ===
+          (current.col + current.row * 3 + step + screens.length / 3) %
+            (screens.length / 3),
+    );
+    show(next);
+    next.button.focus({ preventScroll: true });
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    lastTime = null;
+    play();
+  }).observe(room);
+  show(null);
+  updateRotation();
   revealOnce(section);
 }

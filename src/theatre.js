@@ -1,0 +1,105 @@
+import { projects } from "./projects.js";
+
+// The camera sits inside the cylinder. Each physical screen stays attached
+// to its column while the viewer rotates toward a selected project.
+export function relativeAngle(angle) {
+  return ((((angle + 180) % 360) + 360) % 360) - 180;
+}
+
+export function makeScreens(wall) {
+  const count = projects.length * 2;
+  const arc = 360 / count;
+  const screens = [];
+  for (let col = 0; col < count; col++) {
+    for (const row of [-1, 0, 1]) {
+      const project =
+        projects[(col + projects.length + row * 3) % projects.length];
+      const button = document.createElement("button");
+      const image = document.createElement("img");
+      const label = document.createElement("span");
+      button.type = "button";
+      button.className = "panel";
+      button.tabIndex = -1;
+      button.setAttribute("aria-pressed", "false");
+      image.src = "assets/work/" + project.image + ".webp";
+      image.alt = "";
+      image.draggable = false;
+      image.loading = "lazy";
+      image.dataset.art = project.image;
+      label.textContent = project.title;
+      button.append(image, label);
+      wall.append(button);
+      screens.push({ button, project, row, col, angle: col * arc });
+    }
+  }
+  return { screens, arc };
+}
+
+export function positionScreens(screens, angle, selected, offset) {
+  let closest = Infinity;
+  let target;
+  for (const screen of screens) {
+    const delta = relativeAngle(screen.angle - angle);
+    const button = screen.button;
+    const visible = Math.abs(delta) < 63;
+    button.hidden = !visible;
+    if (!visible) continue;
+    const focused = screen === selected;
+    let row = screen.row - offset;
+    if (row > 1.5) row -= 3;
+    if (row < -1.5) row += 3;
+    const distance = Math.abs(delta) + Math.abs(row) * 20;
+    if (distance < closest) {
+      closest = distance;
+      target = button;
+    }
+    button.style.transform =
+      "translate(-50%,-50%) translateZ(var(--radius)) rotateY(" +
+      -delta +
+      "deg) translateZ(calc(-1 * var(--radius))) translateY(" +
+      row * 100 +
+      "%)";
+    button.style.zIndex = focused ? "4" : "1";
+    button.tabIndex = -1;
+  }
+  if (target) target.tabIndex = 0;
+}
+
+export function bindDrag(room, move, finish) {
+  let start;
+  let last;
+  let dragged = false;
+  room.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.target.closest(".panel")?.setPointerCapture(event.pointerId);
+    start = last = event.clientX;
+    dragged = false;
+  });
+  room.addEventListener("pointermove", (event) => {
+    if (start == null || !event.isPrimary) return;
+    if (!dragged && Math.abs(event.clientX - start) < 6) return;
+    dragged = true;
+    room.setPointerCapture(event.pointerId);
+    move((last - event.clientX) / room.clientWidth);
+    last = event.clientX;
+  });
+  function release() {
+    if (start == null) return;
+    start = null;
+    if (dragged) finish();
+  }
+  room.addEventListener("pointerup", release);
+  room.addEventListener("pointercancel", release);
+  room.addEventListener("pointerleave", release);
+  room.addEventListener(
+    "click",
+    (event) => {
+      if (dragged && event.detail > 0) {
+        event.stopPropagation();
+        event.preventDefault();
+        dragged = false;
+      }
+    },
+    true,
+  );
+}

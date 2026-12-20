@@ -13,6 +13,7 @@
     <link rel="preload" as="image" href="assets/cover.webp" />
     <link rel="stylesheet" href="src/cover.css" />
     <script type="module" src="src/main.js"></script>
+    <link rel="stylesheet" href="src/work.css" />
   </head>
   <body>
     <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -114,6 +115,28 @@
             ></span>
             Sound off
           </button>
+        </div>
+      </section>
+      <section id="work" class="scene" aria-labelledby="work-title">
+        <h2 class="section-label" id="work-title">Selected work</h2>
+        <div class="room" aria-hidden="true">
+          <div class="wall"></div>
+        </div>
+        <figure class="screen">
+          <img alt="" loading="lazy" />
+          <figcaption></figcaption>
+          <img src="assets/viewer.svg" class="viewer" alt="" />
+        </figure>
+        <div class="detail" aria-live="polite" aria-atomic="true">
+          <div>
+            <p class="category"></p>
+            <h3></h3>
+          </div>
+          <p class="description"></p>
+          <a class="repository"
+            >View on GitHub <svg><use href="#out" /></svg
+          ></a>
+          <p class="stack"></p>
         </div>
       </section>
     </main>

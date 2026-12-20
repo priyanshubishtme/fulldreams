@@ -15,3 +15,5 @@ cover.addEventListener("pointermove", (event) => {
 cover.addEventListener("pointerleave", () =>
   cover.style.removeProperty("--shift"),
 );
+import { setupWork } from "./work.js";
+setupWork(document.querySelector("#work"));

@@ -117,26 +117,6 @@
   background: #f8d59b;
   transform-origin: left;
 }
-.window {
-  position: absolute;
-  inset: 0;
-  border: 3vh solid #281d17;
-  box-shadow:
-    0 0 0 115vmax #221a15,
-    inset 0 0 36px #321b0c,
-    0 0 0 3px #b68852;
-}
-.window i {
-  position: absolute;
-  left: 22%;
-  height: 100%;
-  width: 1.6vw;
-  background: #3a2619;
-  box-shadow: 4px 0 8px #36221266;
-}
-.window i + i {
-  left: 76%;
-}
 .rushes {
   background: radial-gradient(ellipse, #476673, #092736);
   perspective: 1300px;
@@ -159,6 +139,7 @@
 .filmstrip img:nth-child(even) {
   transform: rotate(6deg) translateY(8%);
 }
+.auditorium video,
 .rushes video {
   position: absolute;
   top: 47%;
@@ -232,7 +213,7 @@
     transform: translate3d(22vw, 90vh, 0) rotateY(355deg) rotate(270deg);
   }
 }
-.film.still .rushes {
+.film.still .current-shot {
   opacity: 1;
 }
 .film.still .mist,
@@ -254,9 +235,7 @@
   .titles small {
     font-size: 11px;
   }
-  .workshop > img {
-    object-position: 72% center;
-  }
+
   .credits {
     gap: 10px 17px;
     flex-wrap: wrap;
@@ -266,6 +245,7 @@
   .credits a:first-child {
     width: 100%;
   }
+  .auditorium video,
   .rushes video {
     width: 95vw;
   }
@@ -341,18 +321,6 @@
 .cover {
   box-shadow: inset 0 -8svh 10svh -9svh #020e15;
 }
-#story {
-  background:
-    radial-gradient(ellipse at 27% 0%, #fff7e4, transparent 75%), #e4d7ba;
-}
-#photos:after {
-  content: "";
-  display: block;
-  height: 14svh;
-  margin: 8svh calc(0px - var(--edge)) -16svh;
-  background: linear-gradient(transparent, #052b30);
-}
-
 .passage {
   position: absolute;
   inset: 0;
@@ -386,32 +354,4 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse, transparent 38%, #031421aa 90%);
-}
-@media (max-width: 760px) {
-  #photos:after {
-    margin-bottom: -11svh;
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    #story .binding,
-    #story .arrows {
-      animation: enter-copy linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-    #story {
-      animation: paper linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 38%;
-    }
-    @keyframes paper {
-      from {
-        opacity: 0.12;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-  }
 }

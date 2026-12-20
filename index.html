@@ -10,7 +10,7 @@
       content="Explore Priyanshu Bisht’s portfolio of web apps, experiments in machine learning, and the stories behind them. Built in Uttarakhand, India."
     />
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="preload" as="image" href="assets/portrait.webp" />
+    <link rel="preload" as="image" href="assets/priyanshu-illustrated.webp" />
     <link rel="stylesheet" href="src/cover.css" />
     <script type="module" src="src/main.js"></script>
     <link rel="stylesheet" href="src/work.css" />
@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="src/film.css" />
     <link rel="preload" as="image" href="assets/arrival.webp" />
     <link rel="stylesheet" href="src/prints.css" />
+    <link rel="stylesheet" href="src/horizon.css" />
   </head>
   <body>
     <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -41,12 +42,17 @@
             <p>Priyanshu<br />Bisht</p>
           </div>
         </div>
-        <div class="shot workshop">
-          <img src="assets/studio.webp" alt="" />
-          <div class="window"><i></i><i></i></div>
+        <div class="shot auditorium">
+          <video
+            muted
+            playsinline
+            preload="none"
+            poster="assets/events/talk.webp"
+            src="assets/events/innovista.mp4"
+          ></video>
           <div class="titles">
-            <small>Full stack developer</small>
-            <p>Sketch.<br />Code. Test.</p>
+            <small>Innovista · 2026</small>
+            <p>In the room.</p>
           </div>
         </div>
         <div class="shot rushes">
@@ -67,9 +73,16 @@
       </div>
       <div class="film-top">
         <img width="46" src="assets/mark.svg" alt="" /><button
-          class="skip"
-          autofocus
+          class="sound"
+          type="button"
+          aria-pressed="false"
+          aria-label="Ambient sound"
         >
+          <span class="wave" aria-hidden="true"
+            ><i></i><i></i><i></i><i></i><i></i
+          ></span>
+          <span class="sound-label">Sound off</span></button
+        ><button class="skip" autofocus>
           Skip intro <svg><use href="#out" /></svg>
         </button>
       </div>
@@ -102,7 +115,7 @@
         <div class="light"></div>
         <div class="poster">
           <div class="note">
-            Rudrapur, India
+            Hi, I’m Priyanshu!
             <svg viewBox="0 0 120 60" aria-hidden="true">
               <path
                 d="M3 9C23 37 59 30 49 12C37 -6 18 45 111 38M93 25Q102 29 114 38L98 52"
@@ -127,8 +140,8 @@
         </div>
         <img
           class="portrait"
-          src="assets/portrait.webp"
-          alt="Animated illustration of Priyanshu Bisht in his black college polo"
+          src="assets/priyanshu-illustrated.webp"
+          alt="Illustrated Priyanshu Bisht wearing a black shirt with a code symbol"
           fetchpriority="high"
         />
         <div class="base">
@@ -181,7 +194,7 @@
             <span class="wave" aria-hidden="true"
               ><i></i><i></i><i></i><i></i><i></i
             ></span>
-            Sound off
+            <span class="sound-label">Sound off</span>
           </button>
         </div>
       </section>
@@ -207,6 +220,7 @@
           </button>
         </div>
       </section>
+      <div class="horizon sunrise" aria-hidden="true"></div>
       <section id="story" class="scene" aria-labelledby="story-title">
         <div class="binding">
           <h2 id="story-title" class="section-label">My Story</h2>
@@ -262,15 +276,16 @@
           </figure>
         </dialog>
       </section>
+      <div class="horizon twilight" aria-hidden="true"></div>
       <section id="info" aria-labelledby="info-title">
         <div class="studio">
           <img
             loading="lazy"
             class="backdrop"
-            src="assets/dusk.webp"
-            alt="Sketchbook and laptop beside a window overlooking the hills at dusk"
+            src="assets/after-hours.webp"
+            alt="Priyanshu writing code by lamplight with the hills of Uttarakhand beyond the window"
           />
-          <div class="clouds" aria-hidden="true"></div>
+          <div class="haze" aria-hidden="true"></div>
           <div class="intro">
             <p class="category">Rudrapur · Uttarakhand, India</p>
             <h2 id="info-title">Behind the<br />screen.</h2>

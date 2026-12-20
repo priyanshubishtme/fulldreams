@@ -1,7 +1,7 @@
 #story {
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 27% 0%, #fff7e4, transparent 75%), #e4d7ba;
+    radial-gradient(ellipse at 35% 45%, #fff7e4, transparent 67%), #e4d7ba;
   gap: clamp(25px, 5svh, 70px);
 }
 #story:after {

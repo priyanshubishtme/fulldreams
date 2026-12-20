@@ -115,7 +115,7 @@ dialog h3 {
   margin-top: 4px;
 }
 #photos {
-  background: linear-gradient(#e4d7ba, #fcf5e5 25%, #fbf1dd 78%, #e3c8a6);
+  background: linear-gradient(#e4d7ba, #fcf5e5 25%, #fbf1dd 78%, #f2e6cc);
   color: var(--ink);
   padding: 10svh var(--edge) 16svh;
   overflow: clip;

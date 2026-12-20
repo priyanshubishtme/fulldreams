@@ -58,13 +58,28 @@ for (const project of projects) {
   });
 }
 
-test("the intro plays the award handover and keeps the longer recap available", () => {
-  const intro = html.split('class="shot rushes"')[1].split("</video>")[0];
-  assert.match(intro, /poster="assets\/events\/presentation.webp"/);
-  assert.match(intro, /src="assets\/events\/presentation.mp4"/);
-  assert.ok(html.includes("assets/events/innovista.mp4"));
-  assert.ok(intro.includes("muted"));
-  assert.ok(intro.includes("playsinline"));
+test("the intro cuts from the audience to the award and keeps the recap in the album", () => {
+  const videos = html.match(/<video\b[^>]*>/g);
+  assert.equal(videos.length, 3);
+  const [talk, award, recap] = videos;
+  assert.ok(talk.includes('src="assets/events/innovista.mp4"'));
+  assert.ok(talk.includes('poster="assets/events/talk.webp"'));
+  assert.ok(award.includes('src="assets/events/presentation.mp4"'));
+  assert.ok(award.includes('poster="assets/events/presentation.webp"'));
+  assert.ok(recap.includes('src="assets/events/innovista.mp4"'));
+  for (const clip of [talk, award]) {
+    assert.ok(clip.includes("muted"));
+    assert.ok(clip.includes("playsinline"));
+  }
+});
+
+test("the film and cover both offer sound as an opt-in", () => {
+  const controls = html.match(/<button[^>]*class="sound"[^>]*>/g);
+  assert.equal(controls.length, 2);
+  for (const button of controls) {
+    assert.ok(button.includes('aria-pressed="false"'));
+    assert.ok(button.includes('aria-label="Ambient sound"'));
+  }
 });
 
 test("the contact heading, footer, and résumé agree", () => {

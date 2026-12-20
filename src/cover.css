@@ -192,7 +192,7 @@ h1 img {
 }
 .note {
   font:
-    600 3.05cqw Caveat,
+    600 3.15cqw Caveat,
     cursive;
   position: absolute;
   left: 8%;
@@ -236,7 +236,7 @@ h1 img {
   position: absolute;
   bottom: -4%;
   left: 50%;
-  height: min(85svh, 56vw);
+  height: min(82svh, 53vw);
   transform: translateX(calc(-50% + var(--shift, 0px)));
   transition: transform 0.7s ease-out;
   filter: drop-shadow(10px 14px 14px #001b2480);
@@ -320,7 +320,7 @@ h1 img {
     width: 91vw;
   }
   .portrait {
-    height: min(76svh, 74vw);
+    height: min(75svh, 76vw);
     bottom: 0;
   }
   .role {

@@ -12,7 +12,7 @@
 }
 .backdrop,
 .studio:after,
-.clouds {
+.haze {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -21,13 +21,13 @@
 }
 .backdrop {
   z-index: -2;
-  object-position: 63% center;
+  object-position: 68% center;
 }
 .studio:after {
   content: "";
   background:
-    linear-gradient(90deg, #031c21a8, transparent 60%),
-    linear-gradient(transparent 56%, #052b30 100%);
+    linear-gradient(90deg, #031b26cc, transparent 61%),
+    linear-gradient(transparent 57%, #06263173 78%, #052b30 100%);
   z-index: -1;
 }
 .intro {
@@ -62,66 +62,6 @@ footer h3,
 }
 .read svg {
   height: 18px;
-}
-.clouds {
-  pointer-events: none;
-  z-index: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .revealed .clouds:before,
-  .revealed .clouds:after {
-    content: "";
-    position: absolute;
-    inset: -12%;
-    background:
-      radial-gradient(ellipse 22% 27% at 7% 29%, #fff8ed 18%, transparent 99%),
-      radial-gradient(
-        ellipse 35% 40% at 22% 48%,
-        #fff7e8 35%,
-        #ede5daaa 68%,
-        transparent 90%
-      ),
-      radial-gradient(
-        ellipse 27% 35% at 45% 61%,
-        #fffcf4 28%,
-        #f5e9decc 58%,
-        transparent 98%
-      ),
-      radial-gradient(ellipse 37% 40% at 29% 79%, #efe5d9 41%, transparent 90%),
-      radial-gradient(ellipse 44% 50% at 53% 97%, #c2cdd5 29%, transparent 94%);
-    animation: clear-sky 1.7s ease-in-out both;
-  }
-  .revealed .clouds:after {
-    rotate: 180deg;
-    animation-delay: 0.1s;
-  }
-  .revealed .backdrop {
-    animation: studio-zoom 2.1s cubic-bezier(0.2, 0.7, 0.28, 1);
-  }
-  .revealed .intro {
-    animation: introduce 0.9s 0.65s backwards;
-  }
-  @keyframes clear-sky {
-    from {
-      transform: translate(0);
-      opacity: 1;
-    }
-    to {
-      transform: translate(-67%, 40%);
-      opacity: 0;
-    }
-  }
-  @keyframes studio-zoom {
-    from {
-      transform: scale(1.18);
-    }
-  }
-  @keyframes introduce {
-    from {
-      opacity: 0;
-      transform: translateY(26px);
-    }
-  }
 }
 .bio {
   padding: 10svh var(--edge) 14svh;
@@ -241,7 +181,7 @@ footer a:hover {
     font-size: 10px;
   }
   .backdrop {
-    object-position: 84% center;
+    object-position: 88% center;
     height: 72%;
   }
   .bio {

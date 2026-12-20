@@ -1,7 +1,7 @@
 const shots = [
   { selector: ".arrival", start: 0, duration: 3450 },
-  { selector: ".workshop", start: 2940, duration: 3650 },
-  { selector: ".rushes", start: 6040, duration: 3440 },
+  { selector: ".auditorium", start: 2940, duration: 4720, cue: 3260 },
+  { selector: ".rushes", start: 7140, duration: 3730, cue: 7520 },
 ];
 const runtime = shots.at(-1).start + shots.at(-1).duration;
 
@@ -38,9 +38,14 @@ export function setupFilm() {
   const film = document.querySelector(".film");
   const replay = document.querySelector(".replay");
   const skip = film.querySelector(".skip");
-  const video = film.querySelector("video");
+  const clips = shots
+    .filter((shot) => shot.cue)
+    .map((shot) => ({
+      ...shot,
+      video: film.querySelector(shot.selector + " video"),
+    }));
   const reduce = matchMedia("(prefers-reduced-motion:reduce)");
-  let timer;
+  const timers = new Set();
   let generation = 0;
   let built = false;
   const tracks = [];
@@ -73,14 +78,29 @@ export function setupFilm() {
     film.showModal();
     skip.focus({ preventScroll: true });
     const playId = ++generation;
-    video.preload = "auto";
-    video.load();
-    // A still title and the original footage remain available on manual
-    // replay with reduced motion. No camera movement or falling leaves.
+    for (const { video } of clips) {
+      video.preload = "auto";
+      video.load();
+    }
     if (reduce.matches) {
+      // Manual replay shows the two clips without the moving camera.
       film.classList.add("still");
-      video.play().catch(() => {});
-      timer = setTimeout(close, runtime);
+      function showClip(index) {
+        if (playId !== generation) return;
+        const clip = clips[index];
+        if (!clip) return close();
+        const scene = film.querySelector(clip.selector);
+        scene.classList.add("current-shot");
+        clip.video.play().catch(() => {});
+        const timer = setTimeout(() => {
+          scene.classList.remove("current-shot");
+          clip.video.pause();
+          timers.delete(timer);
+          showClip(index + 1);
+        }, clip.duration - 500);
+        timers.add(timer);
+      }
+      showClip(0);
       return;
     }
     film.classList.remove("still");
@@ -118,26 +138,16 @@ export function setupFilm() {
       ],
       3450,
     );
+
     animate(
-      ".window",
+      ".auditorium video",
       [
-        { transform: "scale(.46)", opacity: 1 },
-        { transform: "scale(1.1)", opacity: 1, offset: 0.7 },
-        { transform: "scale(2.6)", opacity: 0 },
+        { transform: "translate(-50%, -47%) scale(.89)" },
+        { transform: "translate(-50%, -50%) scale(1)", offset: 0.36 },
+        { transform: "translate(-50%, -50%) scale(1.025)" },
       ],
-      1760,
-      2890,
-      "cubic-bezier(.4,.2,.25,1)",
-    );
-    animate(
-      ".workshop img",
-      [
-        { transform: "scale(1)" },
-        { transform: "scale(1.14)", offset: 0.65 },
-        { transform: "scale(2.12)" },
-      ],
-      3550,
-      2970,
+      shots[1].duration,
+      shots[1].start,
     );
     animate(
       ".filmstrip",
@@ -146,8 +156,8 @@ export function setupFilm() {
         { transform: "translate3d(0,0,0) rotateX(0deg)", offset: 0.8 },
         { transform: "translate3d(0,0,160px)" },
       ],
-      3390,
-      6060,
+      shots[2].duration,
+      shots[2].start,
     );
     animate(
       ".rushes video",
@@ -156,30 +166,34 @@ export function setupFilm() {
         { transform: "translate(-50%,-50%) scale(1)", offset: 0.5 },
         { transform: "translate(-50%,-50%) scale(1.12)" },
       ],
-      3410,
-      6040,
+      shots[2].duration,
+      shots[2].start,
     );
-    // Use the same animation clock for the video cue and the transitions.
-    // The poster holds the first frame until the camera clears the mist.
-    const cue = animate(".rushes", [], shots[2].start + 450, 0, "linear");
-    cue.onfinish = () => {
-      if (playId !== generation || !film.open) return;
-      video.play().catch(() => {});
-    };
+    // Both video cues run on the same clock as the image transitions.
+    for (const { video, cue, selector, start, duration } of clips) {
+      const begin = animate(selector, [], cue, 0, "linear");
+      begin.onfinish = () => {
+        if (playId === generation && film.open) video.play().catch(() => {});
+      };
+      const end = animate(selector, [], start + duration - 100, 0, "linear");
+      end.onfinish = () => {
+        if (playId === generation) video.pause();
+      };
+    }
     // One continuous veil crosses the cuts to carry the eye into each shot.
     animate(
       ".mist",
       [
         { transform: "translate(0,0)", opacity: 1 },
         { transform: "translate(8%,38%)", opacity: 0, offset: 0.085 },
-        { opacity: 0, offset: 0.272 },
-        { transform: "translate(0,0)", opacity: 1, offset: 0.337 },
-        { transform: "translate(-6%,-42%)", opacity: 0, offset: 0.4 },
+        { opacity: 0, offset: 0.245 },
+        { transform: "translate(0,0)", opacity: 0.68, offset: 0.295 },
+        { transform: "translate(-6%,-42%)", opacity: 0, offset: 0.354 },
         { opacity: 0, offset: 0.61 },
-        { transform: "translate(0,0)", opacity: 0.92, offset: 0.667 },
+        { transform: "translate(0,0)", opacity: 0.34, offset: 0.68 },
         { transform: "translate(6%,51%)", opacity: 0, offset: 0.724 },
         { opacity: 0, offset: 0.93 },
-        { opacity: 0.63, transform: "translate(0,0)" },
+        { opacity: 0.1, transform: "translate(0,0)" },
       ],
       runtime,
       0,
@@ -205,9 +219,11 @@ export function setupFilm() {
 
   function close() {
     if (!film.open) return;
-    clearTimeout(timer);
+    for (const timer of timers) clearTimeout(timer);
+    timers.clear();
     generation++;
-    video.pause();
+    for (const { video } of clips) video.pause();
+    film.querySelector(".current-shot")?.classList.remove("current-shot");
     film.close();
     for (const track of tracks) track.cancel();
     tracks.length = 0;

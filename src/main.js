@@ -7,7 +7,7 @@ import { setupInfo } from "./info.js";
 import { setupPortrait } from "./portrait.js";
 
 setupFilm();
-setupAudio(document.querySelector(".sound"));
+setupAudio(document.querySelectorAll(".sound"));
 
 setupPortrait();
 setupWork(document.querySelector("#work"));

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sheetAt, segments, turnDuration } from "../src/page-turn.js";
+import { pageEdge, sheetAt, segments, turnDuration } from "../src/page-turn.js";
 
 function endpoints({ x, z, angle }) {
   const a = (angle * Math.PI) / 180;
@@ -57,4 +57,21 @@ test("the outside edge leads without snapping through the midpoint", () => {
     assert.ok(after[i].angle - before[i].angle < 7);
   }
   assert.ok(turnDuration <= 500);
+});
+
+test("the mobile leaf retracts continuously from the right edge", () => {
+  let previous = Array(11).fill(100);
+  for (let frame = 0; frame <= 20; frame++) {
+    const pairs = [
+      ...pageEdge(frame / 20).matchAll(/([\d.]+)% [\d.]+%/g),
+    ].slice(1, -1);
+    assert.equal(pairs.length, 11);
+    const edge = pairs.map((m) => Number(m[1]));
+    edge.forEach((x, i) => {
+      assert.ok(x >= 0 && x <= previous[i]);
+      if (frame === 0) near(x, 100);
+      if (frame === 20) near(x, 0);
+    });
+    previous = edge;
+  }
 });

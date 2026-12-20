@@ -90,18 +90,18 @@ test("both sides of the speaker-to-audience cut have time on screen", () => {
   assert.ok(shots.at(-1).start - cut > 1000);
 });
 
-test("the mist clears between transitions and before the exit fade", () => {
+test("the cloud crosses the campus once and clears before the speaker", () => {
   const frames = mistFrames();
   validTrack(frames);
   const peaks = frames.filter((frame) => frame.offset > 0 && frame.opacity > 0);
-  assert.equal(peaks.length, shots.length - 1);
+  assert.equal(peaks.length, 1);
   for (const [i, peak] of peaks.entries()) {
     const time = peak.offset * runtime;
-    assert.ok(time > shots[i + 1].start);
+    assert.ok(time > runtime * 0.18);
     assert.ok(time < shots[i].start + shots[i].duration);
   }
   assert.equal(frames.at(-1).opacity, 0);
-  assert.ok(frames.at(-1).offset * runtime < runtime - exitDuration);
+  assert.ok(frames.at(-2).offset * runtime < shots[1].cue);
 });
 
 test("each caption gets a readable hold before the next cut", () => {

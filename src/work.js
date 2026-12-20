@@ -71,7 +71,12 @@ export function setupWork(section) {
     if (visible && request == null) request = requestAnimationFrame(tick);
   }
 
+  // Animate the change in available wall height without moving the text
+  // back under the figure. The layout itself is always the final size.
+  let resize;
+
   function show(screen) {
+    const startingHeight = room.offsetHeight;
     if (selected) selected.button.setAttribute("aria-pressed", "false");
     progress = motion.matches ? 1 : 0;
     selected = screen;
@@ -92,6 +97,21 @@ export function setupWork(section) {
       copy.textContent =
         "Drag to look around. Select any project to see what I built.";
       offset = 0;
+    }
+    resize?.cancel();
+    const height = room.offsetHeight;
+    if (!motion.matches && height && startingHeight !== height) {
+      const delta = startingHeight - height;
+      resize = wall.animate(
+        [
+          {
+            translate: "0 " + Math.min(24, Math.max(-24, delta * 0.2)) + "px",
+            opacity: 0.83,
+          },
+          { translate: "0 0", opacity: 1 },
+        ],
+        { duration: 250, easing: "cubic-bezier(.2,.7,.25,1)" },
+      );
     }
     render();
     play();

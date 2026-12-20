@@ -3,7 +3,7 @@
 const campus = {
   selector: ".arrival",
   start: 0,
-  duration: 2100,
+  duration: 3060,
 };
 
 // Start each clip during its dissolve. Derive the end from the source
@@ -20,8 +20,8 @@ function eventShot(selector, start, cue, sourceStart, sourceEnd) {
   };
 }
 
-const audience = eventShot(".auditorium", 1720, 1840, 600, 4080);
-const handover = eventShot(".rushes", 5020, 5130, 180, 3200);
+const audience = eventShot(".auditorium", 2670, 2830, 600, 4080);
+const handover = eventShot(".rushes", 6010, 6120, 180, 3200);
 
 export const shots = [campus, audience, handover];
 export const runtime = handover.start + handover.duration;
@@ -65,7 +65,12 @@ export function titleFrames(index) {
   const previous = shots[index - 1];
   const next = shots[index + 1];
   const enter = previous ? previous.start + previous.duration - shot.start : 0;
-  const leave = next ? next.start - shot.start : shot.duration - exitDuration;
+  const leave =
+    index === 0
+      ? 1620
+      : next
+        ? next.start - shot.start
+        : shot.duration - exitDuration;
   return [
     {
       opacity: 0,
@@ -78,32 +83,15 @@ export function titleFrames(index) {
   ];
 }
 
+// A cloud crosses the campus once, concealing the change of viewpoint.
+// The room is visible before either of the event videos begins.
 export function mistFrames() {
-  const frames = [
-    { opacity: 0.24, offset: 0, transform: "translateY(0)" },
-    { opacity: 0, offset: 220 / runtime, transform: "translateY(24%)" },
+  return [
+    { offset: 0, opacity: 0.82, transform: "translate3d(0,8%,0)" },
+    { offset: 0.085, opacity: 0, transform: "translate3d(-14%,34%,0)" },
+    { offset: 0.164, opacity: 0, transform: "translate3d(-23%,30%,0)" },
+    { offset: 0.222, opacity: 0.99, transform: "translate3d(0,0,0)" },
+    { offset: 0.286, opacity: 0, transform: "translate3d(16%,-27%,0)" },
+    { offset: 1, opacity: 0, transform: "translate3d(16%,-27%,0)" },
   ];
-  for (const [i, next] of shots.slice(1).entries()) {
-    const previous = shots[i];
-    const end = previous.start + previous.duration;
-    const center = (next.start + end) / 2;
-    frames.push(
-      {
-        offset: (next.start - 80) / runtime,
-        opacity: 0,
-        transform: "translateY(-20%)",
-      },
-      {
-        offset: center / runtime,
-        opacity: 0.09,
-        transform: "translateY(0)",
-      },
-      {
-        offset: (end + 80) / runtime,
-        opacity: 0,
-        transform: "translateY(20%)",
-      },
-    );
-  }
-  return frames;
 }

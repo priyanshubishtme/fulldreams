@@ -49,7 +49,16 @@ export function setupPortrait() {
     { passive: true },
   );
   cover.addEventListener("pointerleave", () => move(0));
-  // The film dissolves directly onto the fully drawn cover.
+  // Settle the figure without fading out the cover during the hand-off.
+  film.addEventListener("close", () => {
+    if (reduce.matches || film.open || window.scrollY > cover.offsetHeight)
+      return;
+    settle();
+    entrance = artwork.animate([{ translate: "0 8px" }, { translate: "0 0" }], {
+      duration: 320,
+      easing: "cubic-bezier(.18,.78,.32,1)",
+    });
+  });
   reduce.addEventListener("change", settle);
   precise.addEventListener("change", settle);
   if (!film.open) reveal();

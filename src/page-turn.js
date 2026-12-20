@@ -6,14 +6,17 @@ export const turnDuration = 460;
 
 export function sheetAt(progress) {
   // Ease both ends without stopping at the vertical midpoint.
-  const phase = progress * progress * (3 - 2 * progress);
+  // The leading edge rises promptly and loses speed as the sheet lands.
+  const phase =
+    progress * progress * (3 - 2 * progress) +
+    0.82 * progress * progress * (1 - progress) * (1 - progress);
   const lift = Math.sin(Math.PI * phase);
   let x = 0;
   let z = 0;
   const strips = [];
   for (let i = 0; i < segments; i++) {
     const u = (i + 0.5) / segments;
-    const angle = phase * Math.PI + (u - 0.5) * 0.88 * lift;
+    const angle = phase * Math.PI + (u - 0.5) * 1.04 * lift;
     const dx = Math.cos(angle) / segments;
     const dz = Math.sin(angle) / segments;
     strips.push({
@@ -78,7 +81,7 @@ export function turnBook(book, oldPage, newPage, direction) {
   const shadow = decoration("paper-shadow");
   const width = newPage.getBoundingClientRect().width / 2;
   book.append(still, shadow, layer);
-  const samples = Array.from({ length: 25 }, (_, i) => sheetAt(i / 24));
+  const samples = Array.from({ length: 31 }, (_, i) => sheetAt(i / 30));
   const options = { duration: turnDuration, fill: "both" };
   const tracks = [];
   const animate = (element, frames) => {
@@ -120,39 +123,79 @@ export function turnBook(book, oldPage, newPage, direction) {
       );
     }
   }
-  animate(shadow, [
-    { opacity: 0, transform: "translateX(" + direction * 35 + "%)" },
-    { opacity: 0.65, transform: "translateX(0)", offset: 0.5 },
-    { opacity: 0, transform: "translateX(" + -direction * 35 + "%)" },
-  ]);
+  // Project the free edge onto the resting paper. Near the spine the
+  // shadow diffuses and spreads as the sheet is further from the surface.
+  animate(
+    shadow,
+    samples.map((sheet) => {
+      const edge = sheet.at(-1);
+      const radians = (edge.angle * Math.PI) / 180;
+      const x = edge.x + Math.cos(radians) / (2 * segments);
+      const z = edge.z + Math.sin(radians) / (2 * segments);
+      return {
+        opacity: Math.max(0, Math.min(0.8, z * 1.15)),
+        transform:
+          "translateX(" +
+          direction * x * 50 +
+          "%) scaleX(" +
+          (0.24 + 0.8 * z) +
+          ")",
+      };
+    }),
+  );
   return settle(tracks, [layer, still, shadow]);
 }
 
-// Single-column layouts show just one page, with no centre fold. Reveal
-// the next page from the edge the reader swiped toward.
+// The single-page layout has a binding at the left edge. Use the same
+// polygon in reverse for a previous-page turn so the paper returns from
+// the side it left. Points are percentages of the actual book, not pixels.
+export function pageEdge(t) {
+  const lift = t === 1 ? 0 : Math.sin(Math.PI * t);
+  const base = 100 * (1 - t);
+  const points = [];
+  for (let i = 0; i <= 10; i++) {
+    const y = i / 10;
+    const bend = lift * (5 * Math.sin(Math.PI * y) - 7 * y);
+    const x = Math.min(100, Math.max(0, base + bend));
+    points.push(x + "% " + y * 100 + "%");
+  }
+  return "polygon(0% 0%, " + points.join(", ") + ", 0% 100%)";
+}
+
 export function turnSingle(book, oldPage, direction) {
+  const current = book.firstElementChild;
   const old = pageCopy(oldPage);
   old.inert = true;
   old.setAttribute("aria-hidden", "true");
-  book.append(old);
-  const edge = direction === 1 ? "right" : "left";
-  const track = old.animate(
-    [
-      { opacity: 1, transform: "none" },
-      {
-        opacity: 0,
-        transform:
-          "translateX(" +
-          -direction * 16 +
-          "px) rotateY(" +
-          direction * 5 +
-          "deg)",
-      },
-    ],
-    { duration: 260, easing: "cubic-bezier(.23,.65,.35,1)", fill: "both" },
+  const forward = direction === 1;
+  if (forward) book.append(old);
+  else book.prepend(old);
+  const moving = forward ? old : current;
+  const cast = decoration("paper-cast");
+  moving.before(cast);
+  const options = {
+    duration: 290,
+    fill: "both",
+    easing: "cubic-bezier(.28,.56,.27,1)",
+  };
+  const times = Array.from({ length: 17 }, (_, i) =>
+    forward ? i / 16 : 1 - i / 16,
   );
-  old.style.transformOrigin = edge + " center";
-  return settle([track], [old]);
+  const track = moving.animate(
+    times.map((t) => ({
+      clipPath: pageEdge(t),
+      filter: "brightness(" + (1 - 0.14 * Math.sin(Math.PI * t)) + ")",
+    })),
+    options,
+  );
+  const shade = cast.animate(
+    times.map((t) => ({
+      transform: "translateX(" + (1 - t) * 100 + "%)",
+      opacity: Math.sin(Math.PI * t),
+    })),
+    options,
+  );
+  return settle([track, shade], [old, cast]);
 }
 
 function settle(tracks, elements) {

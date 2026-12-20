@@ -33,14 +33,14 @@ footer h3,
 .bio h3 {
   font-size: clamp(64px, 8vw, 145px);
   font-weight: 500;
-  line-height: 0.97;
-  letter-spacing: -0.065em;
+  line-height: 1.04;
+  letter-spacing: -0.038em;
   margin: 24px 0;
 }
 .intro p:not(.category),
 .bio p {
   font-size: clamp(18px, 1.6vw, 26px);
-  line-height: 1.5;
+  line-height: 1.62;
   max-width: 37ch;
 }
 .read,
@@ -62,14 +62,15 @@ footer h3,
   padding: 8svh var(--edge) 6svh;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 7vw;
+  gap: clamp(32px, 5vw, 84px);
 }
 .bio h3 {
   margin-top: 0;
   font-size: clamp(45px, 6vw, 110px);
 }
 .bio p {
-  color: #e6f1f4;
+  color: #f3f9fb;
+  text-wrap: pretty;
   max-width: 46ch;
   font-size: clamp(17px, 1.35vw, 23px);
   margin-top: 1em;
@@ -77,13 +78,13 @@ footer h3,
 .bio dl {
   margin: 0;
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: clamp(104px, 10vw, 156px) 1fr;
   align-content: start;
 }
 .bio dt,
 .bio dd {
-  border-top: 1px solid #54798e;
-  padding: 22px 0;
+  border-top: 1px solid #7092a6;
+  padding: 20px 0;
 }
 .bio dt {
   font-size: 13px;
@@ -98,6 +99,7 @@ footer h3,
   display: block;
   color: var(--closing-secondary);
   margin-top: 4px;
+  font-size: 0.91em;
 }
 footer {
   padding: 6svh var(--edge) 4svh;
@@ -121,7 +123,7 @@ footer h3 svg {
   align-items: center;
   gap: 12px;
   font-size: clamp(15px, 2.2vw, 40px);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.012em;
 }
 .email button {
   display: grid;

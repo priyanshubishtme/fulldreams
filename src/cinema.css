@@ -1,0 +1,204 @@
+/* The outer wall and the picture inside the opening travel together.
+   The mountain view has its own depth and stays still as the wall moves. */
+.projection,
+.camera,
+.window-wall,
+.opening-view,
+.mountains {
+  position: absolute;
+  pointer-events: none;
+}
+.projection {
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  background: #061d2f;
+}
+.camera {
+  --wall-width: max(100vw, 155svh);
+  width: min(var(--wall-width), 205vw);
+  aspect-ratio: 1672/941;
+  left: 50%;
+  top: 45%;
+  translate: -50% -41.5%;
+  transform-origin: 50% 41.5%;
+}
+.window-wall,
+.mountains {
+  inset: 0;
+  background: url("../assets/window.webp") center / 100% 100% no-repeat;
+}
+.window-wall {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    30.45% 19.85%,
+    30.45% 63%,
+    69.6% 63%,
+    69.6% 19.85%,
+    30.45% 19.85%
+  );
+}
+.opening-view {
+  inset: 19.7% 30.3% 36.9% 30.3%;
+  overflow: hidden;
+}
+.mountains {
+  background-size: 254% 230.42%;
+  background-position: 50% 34.8%;
+}
+.projection video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #031220;
+}
+.projection .shot:after {
+  background: linear-gradient(
+    180deg,
+    #12070180,
+    transparent 5%,
+    transparent 95%,
+    #12070180
+  );
+  box-shadow: inset 0 0 14px #28090070;
+}
+.projection:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#021425a6, transparent 19% 72%, #011729d9);
+}
+.scene-label {
+  position: absolute;
+  bottom: 11%;
+  left: var(--edge);
+  display: grid;
+  gap: 7px;
+  color: var(--cream);
+  text-shadow: 0 1px 6px #001622;
+  opacity: 0;
+}
+.scene-label small {
+  font-size: clamp(11px, 1vw, 15px);
+  text-transform: uppercase;
+  font-weight: 650;
+  letter-spacing: 0.17em;
+}
+.scene-label span {
+  font:
+    italic clamp(22px, 2.5vw, 52px)/1.12 Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+.mist {
+  position: absolute;
+  inset: -28% -22%;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 31% 42%, #fff7e7 0% 9%, transparent 31%),
+    radial-gradient(ellipse at 60% 56%, #fff2d9 0% 12%, transparent 35%),
+    radial-gradient(ellipse at 73% 38%, #dae6eb 0% 8%, transparent 29%),
+    radial-gradient(ellipse at 18% 70%, #d9e5ed 0% 8%, transparent 29%),
+    radial-gradient(
+      ellipse at 52% 49%,
+      #f9edd8 22%,
+      #cadcebed 52%,
+      transparent 74%
+    );
+}
+.film .arrival:after {
+  background:
+    linear-gradient(
+      0deg,
+      #031529eb,
+      transparent 49%,
+      transparent 77%,
+      #05172e88
+    ),
+    radial-gradient(ellipse at left bottom, #061931bf, transparent 55%);
+}
+.film .arrival .titles {
+  z-index: 2;
+}
+.film .arrival .titles small {
+  color: #fff8e8;
+}
+.film .arrival .titles p {
+  letter-spacing: -0.043em;
+}
+.film-top,
+.film .credits {
+  color: #fffbec;
+  text-shadow:
+    0 1px 5px #041624,
+    0 0 12px #041624;
+}
+.film.still:has(.projection .current-shot) .projection,
+.film.still:has(.projection .current-shot) .scene-label {
+  opacity: 1;
+}
+.film.still .camera {
+  scale: 1.12;
+}
+@media (max-aspect-ratio: 4/5) {
+  .camera {
+    width: 205vw;
+    mask-image: linear-gradient(transparent, #000 12% 83%, transparent);
+  }
+  .film .scene-label {
+    bottom: 19%;
+  }
+  .film .scene-label span {
+    font-size: clamp(20px, 5.4vw, 30px);
+  }
+  .film .arrival .titles {
+    bottom: 20%;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .camera {
+    width: 100vw;
+    max-width: 217svh;
+  }
+  .film .scene-label {
+    bottom: 10%;
+    gap: 2px;
+  }
+  .film .scene-label span {
+    font-size: 18px;
+  }
+}
+
+/* Keep the campus title clear of the controls on short landscape screens. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .film .arrival .titles p {
+    font-size: clamp(36px, 12svh, 58px);
+  }
+  .film .arrival .titles {
+    bottom: 15%;
+  }
+  .film .scene-label {
+    bottom: 12%;
+  }
+  .film .scene-label span {
+    font-size: 16px;
+  }
+  .film .scene-label small {
+    font-size: 10px;
+  }
+  .film .credits {
+    flex-wrap: nowrap;
+    font-size: 12px;
+    justify-content: flex-end;
+  }
+  .film .credits a:first-child {
+    width: auto;
+  }
+}

@@ -15,7 +15,7 @@
   display: none;
 }
 .film {
-  background: #0b3340;
+  background: transparent;
   color: var(--cream);
   position: fixed;
   inset: 0;
@@ -131,47 +131,6 @@
   bottom: 0;
   background: #f8d59b;
   transform-origin: left;
-}
-.auditorium video,
-.rushes video {
-  position: absolute;
-  left: 50%;
-
-  aspect-ratio: 16/9;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 30px 80px #031321aa;
-  background: var(--ink);
-}
-.mist {
-  position: absolute;
-  inset: -48%;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse 26% 35% at 34% 58%,
-      #ffefe0 12%,
-      #fbf6eaba 68%,
-      transparent 97%
-    ),
-    radial-gradient(
-      ellipse 36% 27% at 34% 38%,
-      #d7e0e6 13%,
-      #efe9decc 54%,
-      transparent 94%
-    ),
-    radial-gradient(
-      ellipse 23% 25% at 52% 42%,
-      #fff4e2 26%,
-      #eedfda9e 72%,
-      transparent
-    ),
-    radial-gradient(
-      ellipse 32% 26% at 66% 62%,
-      #faf5e4 25%,
-      #eadecbac 67%,
-      transparent
-    ),
-    radial-gradient(ellipse 28% 38% at 71% 38%, #dce9ed 15%, transparent);
 }
 .leaves i {
   position: absolute;

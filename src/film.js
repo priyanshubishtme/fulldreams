@@ -1,3 +1,4 @@
+import { directCamera } from "./cinema.js";
 import {
   shots,
   runtime,
@@ -97,19 +98,21 @@ export function setupFilm() {
       return;
     }
     film.classList.remove("still");
+    directCamera(animate);
     for (const [index, { selector, start, duration }] of shots.entries()) {
       animate(selector, dissolve(index), duration, start, "linear");
-      animate(
-        selector + " .titles",
-        titleFrames(index),
-        duration,
-        start,
-        "linear",
-      );
+      if (index === 0)
+        animate(
+          selector + " .titles",
+          [...titleFrames(index), { opacity: 0, transform: "none", offset: 1 }],
+          duration,
+          start,
+          "linear",
+        );
     }
     animate(
       ".arrival img",
-      [{ transform: "scale(1)" }, { transform: "scale(1.055)" }],
+      [{ transform: "scale(1)" }, { transform: "scale(1.17)" }],
       shots[0].duration,
       0,
       "linear",
@@ -140,6 +143,7 @@ export function setupFilm() {
       [{ opacity: 1 }, { opacity: 0 }],
       exitDuration,
       runtime - exitDuration,
+      "ease-in",
     );
     fade.onfinish = () => {
       if (playId === generation) close();

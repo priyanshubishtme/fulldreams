@@ -10,6 +10,7 @@
       content="Explore Priyanshu Bisht’s portfolio of web apps, experiments in machine learning, and the stories behind them. Built in Uttarakhand, India."
     />
     <link rel="preload" as="image" href="assets/arrival.webp" />
+    <link rel="preload" as="image" href="assets/window.webp" />
     <script>
       // Paint the title while the rest of the modules arrive. If a script
       // fails to load, never leave the page covered by a splash.
@@ -34,6 +35,7 @@
     <link rel="stylesheet" href="src/horizon.css" />
     <link rel="stylesheet" href="src/credentials.css" />
     <link rel="stylesheet" href="src/navigation.css" />
+    <link rel="stylesheet" href="src/cinema.css" />
   </head>
   <body>
     <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -54,31 +56,35 @@
             <p>Priyanshu<br />Bisht</p>
           </div>
         </div>
-        <div class="shot auditorium">
-          <video
-            muted
-            playsinline
-            preload="none"
-            poster="assets/events/talk.webp"
-            src="assets/events/innovista.mp4"
-          ></video>
-          <div class="titles">
-            <small>Innovista · 2026</small>
-            <p>In the room</p>
+        <div class="projection">
+          <div class="camera">
+            <div class="window-wall"></div>
+            <div class="opening-view">
+              <div class="mountains"></div>
+              <div class="shot auditorium">
+                <video
+                  muted
+                  playsinline
+                  preload="none"
+                  poster="assets/events/talk.webp"
+                  src="assets/events/innovista.mp4"
+                ></video>
+              </div>
+              <div class="shot rushes">
+                <video
+                  muted
+                  playsinline
+                  preload="none"
+                  poster="assets/events/presentation.webp"
+                  src="assets/events/presentation.mp4"
+                ></video>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="shot rushes">
-          <video
-            muted
-            playsinline
-            preload="none"
-            poster="assets/events/presentation.webp"
-            src="assets/events/presentation.mp4"
-          ></video>
-          <div class="titles">
-            <small>Innovista · 2026</small>
-            <p>On stage</p>
-          </div>
+        <div class="scene-label">
+          <small>Innovista · 2026</small
+          ><span>Graphic Era Hill University</span>
         </div>
         <div class="mist"></div>
       </div>

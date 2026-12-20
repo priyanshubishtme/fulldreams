@@ -144,7 +144,7 @@ nav a[aria-current]:after {
   isolation: isolate;
   background: radial-gradient(
     ellipse at 20% 35%,
-    #448495 0%,
+    #336d7e 0%,
     #236175 34%,
     #0c4153 59%,
     #052735 86%,
@@ -189,6 +189,7 @@ h1 img {
   display: block;
   width: 100%;
   height: 23cqw;
+  filter: drop-shadow(0 3px 8px #041b2d26);
 }
 .note {
   font:
@@ -320,7 +321,7 @@ h1 img {
     width: 91vw;
   }
   .portrait {
-    height: min(75svh, 76vw);
+    height: min(74svh, 67vw);
     bottom: 0;
   }
   .role {

@@ -6,11 +6,11 @@
   --morning-paper: #e4d7ba;
   --evening-paper: #f2e6cc;
   --night-blue: #071e32;
-  --night-teal: #08283b;
-  --closing-blue: #05192e;
-  --closing-text: #fdf3d9;
-  --closing-secondary: #c5e2ed;
-  --closing-rule: #7299ac;
+  --night-teal: #061e32;
+  --closing-blue: #031328;
+  --closing-text: #fff6dc;
+  --closing-secondary: #d2ebf5;
+  --closing-rule: #87aabd;
 }
 .horizon {
   position: relative;
@@ -132,75 +132,6 @@
   }
 }
 
-/* Keep the campus in the background through both event shots. The two
-   videos and their captions share a frame, even during a dissolve. */
-.auditorium,
-.rushes {
-  --frame: min(82vw, 105svh);
-  --frame-top: 44%;
-  background:
-    linear-gradient(150deg, #073444d9, #031d2ae8),
-    url(../assets/arrival.webp) center / cover;
-}
-.auditorium:after,
-.rushes:after {
-  background: linear-gradient(transparent 65%, #02151fb8);
-  pointer-events: none;
-}
-.auditorium video,
-.rushes video {
-  display: block;
-  object-fit: contain;
-  background: var(--theatre);
-  z-index: 1;
-  width: var(--frame);
-  top: var(--frame-top);
-  border: 1px solid #ffedca9c;
-  border-radius: 6px;
-  box-shadow: 0 22px 58px #0006;
-}
-.film .shot:is(.auditorium, .rushes) .titles {
-  display: flex;
-  left: calc(50% - var(--frame) / 2);
-  right: calc(50% - var(--frame) / 2);
-  top: calc(var(--frame-top) + var(--frame) * 0.28125 + 2svh);
-  bottom: auto;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-}
-.film .shot:is(.auditorium, .rushes) small {
-  margin: 0;
-  letter-spacing: 0.14em;
-  font-size: clamp(10px, 1vw, 15px);
-  line-height: 1.4;
-}
-.film .shot:is(.auditorium, .rushes) .titles p {
-  font:
-    italic clamp(20px, 2vw, 38px)/1.12 Georgia,
-    serif;
-  letter-spacing: -0.03em;
-}
-@media (max-width: 680px) and (orientation: portrait) {
-  .auditorium,
-  .rushes {
-    --frame: 92vw;
-    --frame-top: 46%;
-  }
-  .film .shot:is(.auditorium, .rushes) small {
-    letter-spacing: 0.06em;
-  }
-}
-@media (max-height: 540px) and (orientation: landscape) {
-  .auditorium,
-  .rushes {
-    --frame: 90svh;
-    --frame-top: 45%;
-  }
-  .film .shot:is(.auditorium, .rushes) .titles p {
-    font-size: 18px;
-  }
-}
 .film-top .sound {
   display: flex;
   align-items: center;
@@ -218,16 +149,6 @@
 }
 .film-top .skip {
   background: #031925a6;
-}
-.film .mist {
-  opacity: 0;
-}
-.film .sequence .mist {
-  filter: saturate(0.72);
-  mix-blend-mode: normal;
-}
-.film.still .current-shot .titles {
-  opacity: 1;
 }
 @media (max-width: 680px) {
   .film-top .sound {
@@ -314,7 +235,7 @@
 footer {
   background:
     linear-gradient(var(--night-teal), transparent 47%),
-    radial-gradient(ellipse at 8% 58%, #145473, transparent 72%),
+    radial-gradient(ellipse at 8% 58%, #10415f, transparent 72%),
     var(--closing-blue);
 }
 /* Stack the illustration above the copy on tall or narrow viewports.

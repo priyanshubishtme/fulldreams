@@ -218,7 +218,8 @@ async function entryAndStoryPass() {
   assert.equal(await book.locator(".spread").count(), 1);
   await page.setViewportSize({ width: 390, height: 844 });
   await next.click();
-  await book.locator("[inert]").waitFor({ state: "detached" });
+  await book.locator(".spread[inert]").waitFor({ state: "detached" });
+  assert.equal(await book.locator(".paper-cast").count(),0);
   assert.equal(await folio.textContent(), "05");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await previous.click();
@@ -238,6 +239,72 @@ async function entryAndStoryPass() {
   );
   await page.close();
   console.log("Splash, anchors and book turns passed");
+}
+
+// Exercise long and short titles, including at the width where text used
+// to start behind the viewer's feet. Buttons are repeated around the wall.
+async function projectPass() {
+  const page = await openPage("reduce");
+  await page.locator(".film").waitFor({ state: "hidden" });
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [650, 800],
+    [651, 800],
+    [760, 654],
+    [960, 720],
+    [1440, 860],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const titles = await page.locator("#work").evaluate((section) => {
+      const panels = [...section.querySelectorAll(".panel")];
+      const unique = new Map(
+        panels.map((button) => [button.textContent, button]),
+      );
+      const rect = (selector) =>
+        section.querySelector(selector).getBoundingClientRect();
+      const resume = section.querySelector(".resume-wall");
+      for (const [title, button] of unique) {
+        button.click();
+        const viewer = rect(".viewer");
+        const elements = [
+          ".category",
+          "h3",
+          ".description",
+          ".stack",
+          ".repository",
+          ".resume-wall",
+        ];
+        for (const selector of elements) {
+          const area = rect(selector);
+          if (
+            area.top - viewer.bottom < 12 ||
+            area.left < 0 ||
+            area.right > innerWidth + 0.5 ||
+            area.bottom > section.getBoundingClientRect().bottom + 1
+          )
+            throw new Error(
+              title +
+                " overlaps or overflows at " +
+                innerWidth +
+                "px " +
+                selector,
+            );
+        }
+        if (section.querySelector("h3").textContent !== title)
+          throw new Error("Stale project " + title);
+        resume.click();
+      }
+      unique.get("AccessFix").click();
+      section.scrollIntoView({ block: "end", behavior: "instant" });
+      return unique.size;
+    });
+    assert.ok(titles > 1);
+    await page.screenshot({ path: output + "/work" + width + ".jpg" });
+    await page.locator(".resume-wall").click();
+    console.log(width, titles, "projects checked");
+  }
+  await page.close();
 }
 
 async function layoutPass() {
@@ -267,6 +334,7 @@ async function layoutPass() {
     await page.locator(".backdrop").evaluate((image) => image.decode());
     await capture(".studio", "desk");
     await capture(".bio", "bio");
+    await capture(".credentials", "closing");
     const panels = page.locator(".records details");
     const heights = await panels.evaluateAll((nodes) =>
       nodes.map((el) => el.offsetHeight),
@@ -304,6 +372,7 @@ async function layoutPass() {
 }
 
 try {
+  await projectPass();
   await entryAndStoryPass();
   await albumPass();
   await filmPass();

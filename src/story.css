@@ -179,6 +179,15 @@
     height: clamp(490px, 68svh, 660px);
     aspect-ratio: auto;
   }
+  .book {
+    overflow: clip;
+  }
+  .paper-cast {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, #14222f66, transparent 16%);
+  }
   .book:after {
     background: linear-gradient(90deg, #071a2926, transparent 4%);
   }

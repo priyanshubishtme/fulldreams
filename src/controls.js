@@ -45,8 +45,12 @@ export function arrows(element, label, change) {
 
   return (current, total, loop = true) => {
     count.textContent = number(current + 1) + " / " + number(total);
+    const focused = buttons.indexOf(document.activeElement);
     buttons[0].disabled = !loop && current === 0;
     buttons[1].disabled = !loop && current === total - 1;
+    if (focused !== -1 && buttons[focused].disabled) {
+      buttons[1 - focused].focus({ preventScroll: true });
+    }
   };
 }
 

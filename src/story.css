@@ -1,0 +1,179 @@
+#story {
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 27% 0%, #fff7e4, transparent 75%), #e4d7ba;
+  gap: clamp(25px, 5svh, 70px);
+}
+#story:after {
+  mix-blend-mode: multiply;
+  opacity: 0.23;
+}
+.book {
+  position: relative;
+  width: min(82vw, 108svh, 1190px);
+  min-width: 670px;
+  aspect-ratio: 5/3;
+  border: 7px solid #0d2938;
+  background: #0d2938;
+  border-radius: 18px;
+  box-shadow:
+    0 3px #e0d7bb,
+    0 5px #aca998,
+    0 7px #e8dec4,
+    0 11px #102739,
+    0 30px 45px -16px #402b1e88;
+  perspective: 1800px;
+  container-type: inline-size;
+}
+.book:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #fff1 43%,
+    #3e2d1b19 48%,
+    #1c181044 49.9%,
+    #3e2d1b22 50%,
+    #fff3 54%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+.spread {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  overflow: hidden;
+  border-radius: 11px;
+  color: #142f35;
+}
+.spread:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 38% 64% at 75% 38%,
+    #fff9e6cc 8%,
+    #fff5dcb8 61%,
+    transparent
+  );
+}
+.night {
+  color: #fff3d9;
+}
+.night:before {
+  background: radial-gradient(
+    ellipse 38% 64% at 75% 38%,
+    #05133399,
+    transparent
+  );
+}
+.prose {
+  position: absolute;
+  width: 39%;
+  top: 11%;
+  left: 55%;
+  font:
+    400 clamp(15px, 1.97cqw, 25px)/1.39 Georgia,
+    serif;
+}
+.prose h3 {
+  margin: 3cqw 0 1.5cqw;
+  font-size: 4.8cqw;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.prose small {
+  display: block;
+  font:
+    600 clamp(10px, 1.25cqw, 17px) DM,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.folio {
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  font:
+    500 2.4cqw Caveat,
+    cursive;
+  color: var(--cream);
+}
+.leaf {
+  position: absolute;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.leaf .spread {
+  width: 200%;
+}
+.leaf.left {
+  left: 0;
+  transform-origin: right;
+}
+.leaf.right {
+  right: 0;
+  transform-origin: left;
+}
+.leaf.right .spread {
+  left: -100%;
+}
+#story .arrows button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--cream);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #story.revealed .book {
+    animation: open-book 1s cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+  @keyframes open-book {
+    from {
+      opacity: 0;
+      transform: perspective(1400px) rotateX(23deg) rotateZ(-5deg)
+        translateY(50px);
+    }
+  }
+}
+@media (max-width: 760px) {
+  .book {
+    width: min(89vw, 440px);
+    min-width: 0;
+    height: clamp(490px, 68svh, 660px);
+    aspect-ratio: auto;
+  }
+  .book:after {
+    background: linear-gradient(90deg, #071a2926, transparent 4%);
+  }
+  .spread {
+    background-size: auto 100%;
+    background-position: 21% center;
+  }
+  .spread:before {
+    background: linear-gradient(#fff9e3ec, #fff9e3ce 65%, transparent 80%);
+  }
+  .night:before {
+    background: linear-gradient(#071432ed, #071432cb 65%, transparent 80%);
+  }
+  .prose {
+    left: 9%;
+    width: 82%;
+    top: 9%;
+    font-size: clamp(16px, 4.9cqw, 21px);
+    line-height: 1.45;
+  }
+  .prose small {
+    font-size: 11px;
+  }
+  .prose h3 {
+    font-size: 10cqw;
+    margin: 22px 0 15px;
+  }
+  .folio {
+    font-size: 21px;
+  }
+}

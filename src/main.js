@@ -17,3 +17,5 @@ cover.addEventListener("pointerleave", () =>
 );
 import { setupWork } from "./work.js";
 setupWork(document.querySelector("#work"));
+import { setupStory } from "./story.js";
+setupStory(document.querySelector("#story"));

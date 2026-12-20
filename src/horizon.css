@@ -154,12 +154,7 @@
   border: clamp(4px, 0.55vw, 10px) solid var(--cream);
   box-shadow: 0 20px 58px #02121880;
 }
-.auditorium video {
-  width: min(76vw, 108svh);
-  top: 45%;
-  rotate: -1.5deg;
-  transform-origin: 0 0;
-}
+
 .auditorium .titles p,
 .rushes .titles p {
   font-size: clamp(46px, 6vw, 105px);
@@ -222,7 +217,7 @@
     margin-bottom: 6px;
   }
   .shot .titles {
-    bottom: 17%;
+    bottom: 11%;
   }
   .film .credits {
     bottom: 3%;
@@ -246,19 +241,19 @@
       #041b27bf 40%,
       transparent 64%
     ),
-    linear-gradient(transparent 77%, var(--night-teal));
+    linear-gradient(transparent 72%, var(--night-teal));
   mask-image: linear-gradient(transparent, #000 16%);
 }
 .backdrop {
   mask-image: linear-gradient(transparent, #000 12%, #000 92%, transparent);
 }
 .studio .intro {
-  max-width: 40vw;
+  max-width: 41vw;
   color: #fff8e5;
   text-shadow: 0 2px 10px #01111d;
 }
 .studio .intro h2 {
-  font-size: min(7.4vw, 134px);
+  font-size: min(6.8vw, 118px);
 }
 .studio .intro p:not(.category) {
   font-size: clamp(17px, 1.45vw, 24px);
@@ -284,7 +279,7 @@ footer {
   .studio {
     display: block;
     min-height: 0;
-    padding: 0 0 5svh;
+    padding: 0 0 2svh;
     background: var(--night-teal);
   }
   .studio:after {

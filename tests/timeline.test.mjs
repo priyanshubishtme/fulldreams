@@ -6,6 +6,8 @@ import {
   playbackWindow,
   dissolve,
   mistFrames,
+  titleFrames,
+  exitDuration,
 } from "../src/timeline.js";
 
 function near(actual, expected) {
@@ -25,9 +27,9 @@ function validTrack(frames) {
   }
 }
 
-test("the opening fits in seven seconds, including the exit fade", () => {
+test("the opening stays under ten seconds including the exit fade", () => {
   assert.equal(shots[0].start, 0);
-  assert.ok(runtime <= 7000);
+  assert.ok(runtime < 10000);
   for (const shot of shots) {
     assert.ok(shot.duration > 0);
     assert.ok(shot.start + shot.duration <= runtime);
@@ -52,21 +54,18 @@ for (const [index, shot] of shots.entries()) {
   const previous = shots[index - 1];
   const overlap = previous.start + previous.duration - shot.start;
 
-  test(
-    shot.selector + " finishes fading in when the previous shot ends",
-    () => {
-      assert.ok(overlap > 0);
-      const opening = dissolve(index);
-      const closing = dissolve(index - 1);
-      near(opening[1].offset * shot.duration, overlap);
-      near(
-        closing.at(-2).offset * previous.duration + previous.start,
-        shot.start,
-      );
-      assert.equal(opening[0].opacity, 0);
-      assert.equal(closing.at(-1).opacity, 0);
-    },
-  );
+  test(shot.selector + " covers the outgoing frame before it clears", () => {
+    assert.ok(overlap > 0);
+    const opening = dissolve(index);
+    const closing = dissolve(index - 1);
+    near(opening[1].offset * shot.duration, overlap);
+    near(
+      closing.at(-2).offset * previous.duration + previous.start,
+      previous.start + previous.duration - 1,
+    );
+    assert.equal(opening[0].opacity, 0);
+    assert.equal(closing.at(-1).opacity, 0);
+  });
 
   test(shot.selector + " plays the chosen source range within its shot", () => {
     const { end, rate, length, offset } = playbackWindow(shot);
@@ -75,7 +74,7 @@ for (const [index, shot] of shots.entries()) {
     assert.ok(end <= shot.start + shot.duration);
     assert.ok(length > 0);
     assert.ok(offset >= 0);
-    assert.ok(rate >= 1 && rate < 1.5);
+    assert.equal(rate, 1);
     near(offset * 1000 + length * rate, shot.sourceEnd);
     near(shot.cue + length, end);
   });
@@ -102,5 +101,29 @@ test("the mist clears between transitions and before the exit fade", () => {
     assert.ok(time < shots[i].start + shots[i].duration);
   }
   assert.equal(frames.at(-1).opacity, 0);
-  assert.ok(frames.at(-1).offset * runtime < runtime - 260);
+  assert.ok(frames.at(-1).offset * runtime < runtime - exitDuration);
+});
+
+test("each caption gets a readable hold before the next cut", () => {
+  for (const [index, shot] of shots.entries()) {
+    const frames = titleFrames(index);
+    validTrack(frames);
+    const [start, visible, leaving, end] = frames;
+    assert.equal(start.opacity, 0);
+    assert.equal(end.opacity, 0);
+    assert.equal(visible.opacity, 1);
+    assert.equal(leaving.opacity, 1);
+    assert.ok(
+      (leaving.offset - visible.offset) * shot.duration > 1300,
+      shot.selector,
+    );
+  }
+});
+test("the handover remains visible until the cover starts to appear", () => {
+  const last = shots.at(-1);
+  const fadeStart = runtime - exitDuration;
+  const { end } = playbackWindow(last);
+  assert.ok(fadeStart - last.cue >= 2500);
+  assert.ok(end >= fadeStart);
+  assert.ok(exitDuration >= 500);
 });

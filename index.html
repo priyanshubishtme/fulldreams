@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="src/work.css" />
     <link rel="stylesheet" href="src/story.css" />
     <link rel="stylesheet" href="src/info.css" />
+    <link rel="stylesheet" href="src/practice.css" />
     <link href="src/gallery.css" rel="stylesheet" />
     <link rel="stylesheet" href="src/memories.css" />
     <link rel="stylesheet" href="src/film.css" />
@@ -291,59 +292,116 @@
             <p class="category">Rudrapur · Uttarakhand, India</p>
             <h2 id="info-title">Behind the<br />screen.</h2>
             <p>
-              I build web apps at ElvoraGo and study AI and data science at
-              Graphic Era Hill University.
+              I’m Priyanshu, a software engineering intern at ElvoraGo. I build
+              web apps for clients and study AI and data science at Graphic Era
+              Hill University.
             </p>
-            <a class="read" href="#background"
-              >More about me <svg><use href="#down" /></svg
-            ></a>
-          </div>
-        </div>
-        <div class="bio" id="background">
-          <div>
-            <h3>What I do</h3>
-            <p>
-              At ElvoraGo, I talk to clients, sketch out how a feature should
-              work, then build it in React and Node.js. On AshaPure, I connected
-              checkout to the delivery schedule so customers could order milk
-              once or set up a daily delivery.
-            </p>
-            <p>
-              My other interest is how machines learn from people. I recorded my
-              own driving in a highway simulator and used those runs to train
-              two agents. I built a live dashboard to compare how they learned.
-            </p>
-            <a class="read" href="assets/Priyanshu-Bisht.pdf" download
-              >Download résumé · PDF <svg><use href="#down" /></svg
-            ></a>
-          </div>
-          <dl>
-            <dt>Experience</dt>
-            <dd>
-              Software Engineer Intern · ElvoraGo<small
-                >Since September 2026</small
-              >
-            </dd>
-            <dt>Education</dt>
-            <dd>
-              BCA in AI &amp; Data Science<small
-                >Graphic Era Hill University · 2024–2027 · CGPA 9.48</small
-              >
-            </dd>
-            <dt>Toolkit</dt>
-            <dd>
-              JavaScript, React, Node.js, Java, Python, FastAPI, MySQL, MongoDB,
-              Git
-            </dd>
-            <dt>Recognition</dt>
-            <dd>
-              CodeCraft 2025 · First place<small
-                >Design Spark 2026 · Runner-up</small
-              >
-            </dd>
-          </dl>
-        </div>
 
+            <div class="bio-links">
+              <a class="read" href="#background"
+                >What I do <svg aria-hidden="true"><use href="#down" /></svg
+              ></a>
+              <a class="read" href="assets/Priyanshu-Bisht.pdf" download
+                >Download résumé · PDF<svg aria-hidden="true">
+                  <use href="#down" /></svg
+              ></a>
+            </div>
+          </div>
+        </div>
+        <section id="background" class="bio" aria-labelledby="examples-title">
+          <div class="practice">
+            <h3 id="examples-title">What I do</h3>
+            <div
+              class="practice-tabs"
+              hidden
+              aria-label="Explore my work"
+              role="tablist"
+            >
+              <button
+                id="web-tab"
+                aria-controls="web-example"
+                type="button"
+                role="tab"
+              >
+                Web development
+              </button>
+              <button
+                id="ai-tab"
+                aria-controls="ai-example"
+                type="button"
+                role="tab"
+              >
+                Machine learning
+              </button>
+            </div>
+            <article class="example" id="web-example">
+              <div class="example-copy">
+                <h4>AshaPure</h4>
+                <p>
+                  What changes when a customer wants milk every morning? I
+                  connected checkout to a delivery schedule so one order can
+                  cover a single day or a daily subscription.
+                </p>
+                <small>React · Express · MongoDB</small>
+                <a
+                  class="read"
+                  href="https://github.com/priyanshubishtme/ashapur_customer"
+                  >View AshaPure on GitHub
+                  <svg aria-hidden="true"><use href="#out" /></svg
+                ></a>
+              </div>
+              <figure>
+                <img
+                  loading="lazy"
+                  src="assets/work/milk.webp"
+                  alt="AshaPure dairy product catalog"
+                />
+                <figcaption>From checkout to the doorstep</figcaption>
+              </figure>
+            </article>
+            <article class="example" id="ai-example">
+              <div class="example-copy">
+                <h4>Arena Self-Driving</h4>
+                <p>
+                  Could two agents learn different driving habits from the same
+                  example? I recorded my own runs in a highway simulator, then
+                  compared how DQN and SARSA learned to change lanes.
+                </p>
+                <small>Python · Gymnasium · FastAPI</small>
+                <a
+                  class="read"
+                  href="https://github.com/priyanshubishtme/arena-self-driving"
+                  >View Arena on GitHub
+                  <svg aria-hidden="true"><use href="#out" /></svg
+                ></a>
+              </div>
+              <figure>
+                <img
+                  loading="lazy"
+                  src="assets/work/night.webp"
+                  alt="Illustrated night drive from Arena Self-Driving"
+                />
+                <figcaption>Two agents, one stretch of road</figcaption>
+              </figure>
+            </article>
+          </div>
+          <details class="background-notes">
+            <summary>Experience &amp; education</summary>
+            <dl>
+              <div>
+                <dt>Software Engineer Intern · ElvoraGo</dt>
+                <dd>
+                  Since September 2026 · Client requirements, interfaces and
+                  APIs
+                </dd>
+              </div>
+              <div>
+                <dt>BCA in AI &amp; Data Science</dt>
+                <dd>Graphic Era Hill University · 2024–2027 · CGPA 9.48</dd>
+              </div>
+            </dl>
+          </details>
+        </section>
         <section class="credentials" aria-labelledby="credentials-title">
           <h3 id="credentials-title">Beyond the classroom</h3>
           <div class="records">

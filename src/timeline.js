@@ -3,45 +3,42 @@
 const campus = {
   selector: ".arrival",
   start: 0,
-  duration: 1840,
+  duration: 2580,
 };
 
-const audience = {
-  selector: ".auditorium",
-  start: 1460,
-  duration: 3220,
-  cue: 1600,
-  sourceStart: 720,
-  sourceEnd: 4200,
-};
+// Start each clip during its dissolve. Derive the end from the source
+// range so shortening a cut can never speed up a speaker or gesture.
+function eventShot(selector, start, cue, sourceStart, sourceEnd) {
+  const length = sourceEnd - sourceStart;
+  return {
+    selector,
+    start,
+    cue,
+    sourceStart,
+    sourceEnd,
+    duration: cue - start + length + 80,
+  };
+}
 
-const handover = {
-  selector: ".rushes",
-  start: 4300,
-  duration: 2700,
-  cue: 4450,
-  sourceStart: 60,
-  sourceEnd: 3340,
-};
+const audience = eventShot(".auditorium", 1920, 2110, 320, 4260);
+const handover = eventShot(".rushes", 5480, 5650, 0, 3380);
 
 export const shots = [campus, audience, handover];
 export const runtime = handover.start + handover.duration;
+export const exitDuration = 620;
 
-// Keep the last frame visible for the end of the dissolve. Both normal
-// playback and a reduced-motion replay use exactly the same source ranges.
 export function playbackWindow(shot) {
-  const end = shot.start + shot.duration - 80;
-  const length = end - shot.cue;
+  const length = shot.sourceEnd - shot.sourceStart;
   return {
-    end,
+    end: shot.cue + length,
     length,
-    rate: (shot.sourceEnd - shot.sourceStart) / length,
+    rate: 1,
     offset: shot.sourceStart / 1000,
   };
 }
 
-// Opacity transitions are derived from the actual overlap, so shortening
-// a shot never introduces a blank frame before the next one.
+// Incoming shots are painted above their predecessors. Keep the outgoing
+// frame opaque until covered, otherwise the dark dialog flashes at the cut.
 export function dissolve(index) {
   const shot = shots[index];
   const previous = shots[index - 1];
@@ -56,22 +53,34 @@ export function dissolve(index) {
   } else {
     frames.push({ opacity: 1, offset: 0 });
   }
-
   if (next) {
-    frames.push(
-      { opacity: 1, offset: (next.start - shot.start) / shot.duration },
-      { opacity: 0, offset: 1 },
-    );
-  } else {
-    // The sequence fades as a whole after the award.
-    frames.push({ opacity: 1, offset: 1 });
+    frames.push({ opacity: 1, offset: 1 - 1 / shot.duration });
   }
+  frames.push({ opacity: next ? 0 : 1, offset: 1 });
   return frames;
+}
+
+export function titleFrames(index) {
+  const shot = shots[index];
+  const previous = shots[index - 1];
+  const next = shots[index + 1];
+  const enter = previous ? previous.start + previous.duration - shot.start : 0;
+  const leave = next ? next.start - shot.start : shot.duration - exitDuration;
+  return [
+    {
+      opacity: 0,
+      transform: "translateY(8px)",
+      offset: (enter * 0.45) / shot.duration,
+    },
+    { opacity: 1, transform: "none", offset: (enter + 450) / shot.duration },
+    { opacity: 1, transform: "none", offset: leave / shot.duration },
+    { opacity: 0, transform: "none", offset: (leave + 420) / shot.duration },
+  ];
 }
 
 export function mistFrames() {
   const frames = [
-    { opacity: 0.5, offset: 0, transform: "translateY(0)" },
+    { opacity: 0.24, offset: 0, transform: "translateY(0)" },
     { opacity: 0, offset: 220 / runtime, transform: "translateY(24%)" },
   ];
   for (const [i, next] of shots.slice(1).entries()) {
@@ -86,7 +95,7 @@ export function mistFrames() {
       },
       {
         offset: center / runtime,
-        opacity: 0.26,
+        opacity: 0.09,
         transform: "translateY(0)",
       },
       {

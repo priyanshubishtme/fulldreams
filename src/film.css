@@ -13,7 +13,7 @@
   border-radius: 0;
 }
 .film::backdrop {
-  background: var(--ink);
+  background: transparent;
   backdrop-filter: none;
 }
 .sequence,
@@ -119,14 +119,14 @@
 }
 .rushes {
   background: radial-gradient(ellipse, #476673, #092736);
-  perspective: 1300px;
 }
 .filmstrip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 7vh 3vw;
   align-content: center;
-  transform-style: preserve-3d;
+  opacity: 0.28;
+  filter: saturate(0.7);
 }
 .filmstrip img {
   width: 100%;
@@ -142,9 +142,9 @@
 .auditorium video,
 .rushes video {
   position: absolute;
-  top: 47%;
+  top: 44%;
   left: 50%;
-  width: min(67vw, 94svh);
+  width: min(76vw, 100svh);
   aspect-ratio: 16/9;
   transform: translate(-50%, -50%);
   box-shadow: 0 30px 80px #031321aa;
@@ -200,7 +200,7 @@
     50% 100%,
     44% 79%
   );
-  animation: drift 4s linear infinite;
+  animation: drift 6s linear infinite;
 }
 @keyframes drift {
   from {

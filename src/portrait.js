@@ -49,7 +49,7 @@ export function setupPortrait() {
     { passive: true },
   );
   cover.addEventListener("pointerleave", () => move(0));
-  film.addEventListener("close", reveal);
+  // The film dissolves directly onto the fully drawn cover.
   reduce.addEventListener("change", settle);
   precise.addEventListener("change", settle);
   if (!film.open) reveal();

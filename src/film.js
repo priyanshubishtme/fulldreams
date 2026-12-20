@@ -4,6 +4,8 @@ import {
   playbackWindow,
   dissolve,
   mistFrames,
+  titleFrames,
+  exitDuration,
 } from "./timeline.js";
 
 function addLeaves(container) {
@@ -59,7 +61,7 @@ export function setupFilm() {
     delay = 0,
     easing = "ease-in-out",
   ) {
-    const element = film.querySelector(selector);
+    const element = selector === ".film" ? film : film.querySelector(selector);
     const track = element.animate(frames, {
       duration,
       delay,
@@ -112,56 +114,20 @@ export function setupFilm() {
       animate(selector, dissolve(index), duration, start, "linear");
       animate(
         selector + " .titles",
-        [
-          { transform: "translateY(16px)", opacity: 0 },
-          { transform: "none", opacity: 1, offset: 0.23 },
-          { transform: "none", opacity: 1, offset: 0.85 },
-          { transform: "translateY(-12px)", opacity: 0 },
-        ],
-        duration - 160,
-        start + 60,
+        titleFrames(index),
+        duration,
+        start,
+        "linear",
       );
     }
     animate(
       ".arrival img",
-      [
-        { transform: "scale(1.04)" },
-        { transform: "scale(1.12)", offset: 0.77 },
-        { transform: "scale(1.19)" },
-      ],
+      [{ transform: "scale(1)" }, { transform: "scale(1.055)" }],
       shots[0].duration,
+      0,
+      "linear",
     );
 
-    animate(
-      ".auditorium video",
-      [
-        { transform: "translate(-50%, -47%) scale(.89)" },
-        { transform: "translate(-50%, -50%) scale(1)", offset: 0.36 },
-        { transform: "translate(-50%, -50%) scale(1.025)" },
-      ],
-      shots[1].duration,
-      shots[1].start,
-    );
-    animate(
-      ".filmstrip",
-      [
-        { transform: "translate3d(0,0,-430px) rotateX(7deg)" },
-        { transform: "translate3d(0,0,0) rotateX(0deg)", offset: 0.8 },
-        { transform: "translate3d(0,0,160px)" },
-      ],
-      shots[2].duration,
-      shots[2].start,
-    );
-    animate(
-      ".rushes video",
-      [
-        { transform: "translate(-50%,-50%) scale(.88)" },
-        { transform: "translate(-50%,-50%) scale(1)", offset: 0.28 },
-        { transform: "translate(-50%,-50%) scale(1.04)" },
-      ],
-      shots[2].duration,
-      shots[2].start,
-    );
     // Both video cues run on the same clock as the image transitions.
     for (const { video, cue, selector, end: stopAt } of clips) {
       const begin = animate(selector, [], cue, 0, "linear");
@@ -183,10 +149,10 @@ export function setupFilm() {
       "linear",
     );
     const fade = animate(
-      ".sequence",
+      ".film",
       [{ opacity: 1 }, { opacity: 0 }],
-      260,
-      runtime - 260,
+      exitDuration,
+      runtime - exitDuration,
     );
     fade.onfinish = () => {
       if (playId === generation) close();
@@ -203,15 +169,6 @@ export function setupFilm() {
     film.close();
     for (const track of tracks) track.cancel();
     tracks.length = 0;
-    if (!reduce.matches) {
-      document.querySelector(".poster").animate(
-        [
-          { opacity: 0, transform: "translate(-50%,-46%)" },
-          { opacity: 1, transform: "translate(-50%,-50%)" },
-        ],
-        { duration: 460, easing: "ease-out" },
-      );
-    }
   }
 
   skip.addEventListener("click", close);

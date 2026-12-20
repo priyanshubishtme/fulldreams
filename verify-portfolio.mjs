@@ -87,6 +87,49 @@ async function filmPass() {
   await page.close();
 }
 
+async function checkExamples(page, capture) {
+  const tabs = page.locator(".practice-tabs");
+  const web = tabs.getByRole("tab", { name: "Web development" });
+  const ai = tabs.getByRole("tab", { name: "Machine learning" });
+  const panel = page.locator(".practice").getByRole("tabpanel");
+  assert.equal(await panel.count(), 1);
+  assert.equal(await web.getAttribute("aria-selected"), "true");
+  await web.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await ai.getAttribute("aria-selected"), "true");
+  assert.equal(
+    await panel.getAttribute("aria-labelledby"),
+    await ai.getAttribute("id"),
+  );
+  assert.ok(await ai.evaluate((button) => document.activeElement === button));
+  assert.match(
+    await panel.locator("a").getAttribute("href"),
+    /arena-self-driving$/,
+  );
+  await panel.locator("img").evaluate((img) => img.decode());
+  await capture(".bio", "arena");
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.keyboard.press("Home");
+  assert.equal(await web.getAttribute("aria-selected"), "true");
+  assert.match(
+    await panel.locator("a").getAttribute("href"),
+    /ashapur_customer$/,
+  );
+  await ai.click();
+  assert.equal(await panel.getAttribute("id"), "ai-example");
+  await web.click();
+  const details = page.locator(".background-notes");
+  const summary = details.locator("summary");
+  await summary.click();
+  assert.ok(await details.locator("dl").isVisible());
+  await summary.click();
+  assert.ok(await details.locator("dl").isHidden());
+}
+
 async function layoutPass() {
   const page = await openPage("reduce");
   const film = page.locator(".film");
@@ -114,6 +157,7 @@ async function layoutPass() {
     await page.locator(".backdrop").evaluate((image) => image.decode());
     await capture(".studio", "desk");
     await capture(".bio", "bio");
+    await checkExamples(page, capture);
     const panels = page.locator(".records details");
     const heights = await panels.evaluateAll((nodes) =>
       nodes.map((el) => el.offsetHeight),

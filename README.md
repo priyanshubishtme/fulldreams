@@ -15,7 +15,7 @@ Open [the preview](http://127.0.0.1:4173/). For hosting, publish index.html and 
 ## Edit the portfolio
 
 - Update project names, descriptions, repositories and image captions in `src/projects.js`. Store WebP previews under `assets/work`. The wall and tunnel both read from that list.
-- Edit the book in `src/chapters.js`. Keep the copy short enough for one phone screen. Each palette supplies the sky, horizon and four hill colors. Sun coordinates use the 1000 by 600 landscape view box.
+- Edit the book in `src/chapters.js`. The print on each spread opens at full size. Use a short caption and descriptive alt text. Image names resolve through `src/prints.js`. Keep the copy short enough for one phone screen. Each palette supplies the sky, horizon and four hill colors. Sun coordinates use the 1000 by 600 landscape view box.
 - Update the introduction, education, experience, contact links and page metadata in `index.html`. The copy button reads the address from the footer.
 - Keep shared controls and gesture behavior in `src/controls.js`. Each section has its own stylesheet.
 - The ambient music is synthesized locally in `src/sound.js` and remains silent until activated.
@@ -41,7 +41,7 @@ For a browser pass, test all five navigation links, dragging and selecting scree
 - The board layout and simulation come from [ZenAlert](https://github.com/priyanshubishtme/zen-alert/tree/main/pcb).
 - The analytics design is credited to Rohit Singh Rawat in [LinkPulse](https://github.com/priyanshubishtme/pulse).
 - The foothill town preview comes from [Little Universe](https://github.com/priyanshubishtme/cool-website/tree/main/tests/artifacts).
-- The cover uses my outdoor portrait from Prakuti. The opening campus painting is based on my Graphite photo. The studio, campus painting and back-facing figure use AI-generated artwork. The book landscapes are drawn in code.
-- Campus pictures come from my event folders. The muted stage excerpt comes from the Innovista Day 3 recap credited to Tech Geeks and Balaji Panorama.
+- The cover is an AI illustration based on my photos. My original Prakuti portrait appears on the first page of the book. The opening campus painting is based on my Graphite photo. The studio, campus painting and back-facing figure use AI-generated artwork. The book landscapes are drawn in code.
+- Campus pictures come from my event folders. The intro uses the award handover from 00:24.02 to 00:25.51 at a slower speed. Both muted stage excerpts come from the Innovista Day 3 recap credited to Tech Geeks and Balaji Panorama.
 - Change the opening sequence in `src/film.js` and the album captions in `src/album.js`. Section links skip the opening. The play icon on the cover replays it.
 - DM Sans and Caveat are self-hosted under the SIL Open Font License. License files are included in assets.

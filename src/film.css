@@ -350,7 +350,7 @@
   display: block;
   height: 14svh;
   margin: 8svh calc(0px - var(--edge)) -16svh;
-  background: linear-gradient(transparent, #082c38);
+  background: linear-gradient(transparent, #052b30);
 }
 
 .passage {

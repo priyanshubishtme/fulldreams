@@ -232,14 +232,12 @@ h1 img {
   text-transform: uppercase;
 }
 .portrait {
-  clip-path: url(#silhouette);
-  scale: 1.4;
   transform-origin: 50% 100%;
   position: absolute;
   bottom: -4%;
   left: 50%;
-  height: min(82svh, 53vw);
-  transform: translateX(calc(-39% + var(--shift, 0px)));
+  height: min(85svh, 56vw);
+  transform: translateX(calc(-50% + var(--shift, 0px)));
   transition: transform 0.7s ease-out;
   filter: drop-shadow(10px 14px 14px #001b2480);
   pointer-events: none;
@@ -322,7 +320,7 @@ h1 img {
     width: 91vw;
   }
   .portrait {
-    height: min(75svh, 78vw);
+    height: min(76svh, 74vw);
     bottom: 0;
   }
   .role {

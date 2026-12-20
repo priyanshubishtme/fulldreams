@@ -1,3 +1,4 @@
+import { photoPath } from "./prints.js";
 import { chapters } from "./chapters.js";
 import { number } from "./controls.js";
 
@@ -7,7 +8,7 @@ export function matches(query) {
   return chapters.flatMap((chapter, index) => {
     if (page && Number(page[1]) <= chapters.length)
       return Number(page[1]) === index + 1 ? [index] : [];
-    const text = [chapter.title, chapter.label, chapter.text]
+    const text = [chapter.title, chapter.label, chapter.caption, chapter.text]
       .join(" ")
       .toLowerCase();
     return normalized.split(/\s+/).every((word) => text.includes(word))
@@ -37,7 +38,11 @@ export function setupSearch(section, current, jump) {
       title.textContent = chapter.title;
       label.textContent = chapter.label;
       if (index === current()) button.setAttribute("aria-current", "page");
-      button.append(folio, title, label);
+      const preview = new Image();
+      preview.src = photoPath(chapter);
+      preview.alt = "";
+      preview.loading = "lazy";
+      button.append(folio, title, label, preview);
       button.addEventListener("click", () => {
         dialog.close();
         jump(index);

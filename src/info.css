@@ -1,5 +1,5 @@
 #info {
-  background: #082c38;
+  background: #052b30;
 }
 .studio {
   min-height: max(100svh, 580px);
@@ -21,13 +21,13 @@
 }
 .backdrop {
   z-index: -2;
-  object-position: 68% center;
+  object-position: 63% center;
 }
 .studio:after {
   content: "";
   background:
-    linear-gradient(90deg, #03131ade, transparent 67%),
-    linear-gradient(transparent 56%, #082c38 100%);
+    linear-gradient(90deg, #031c21a8, transparent 60%),
+    linear-gradient(transparent 56%, #052b30 100%);
   z-index: -1;
 }
 .intro {
@@ -165,7 +165,7 @@ footer h3,
 footer {
   padding: 8svh var(--edge) 4svh;
   background:
-    radial-gradient(ellipse at top left, #326d7a, transparent 95%), #041f2b;
+    radial-gradient(ellipse at top left, #337e83, transparent 91%), #041f2b;
 }
 footer h3 {
   font-size: clamp(55px, 11vw, 175px);
@@ -232,7 +232,7 @@ footer a:hover {
     padding-bottom: 7svh;
   }
   .studio:after {
-    background: linear-gradient(transparent 23%, #031820b0 54%, #082c38);
+    background: linear-gradient(transparent 23%, #062630b0 54%, #052b30);
   }
   .intro h2 {
     font-size: min(14vw, 85px);
@@ -241,8 +241,8 @@ footer a:hover {
     font-size: 10px;
   }
   .backdrop {
-    object-position: 77% center;
-    height: 79%;
+    object-position: 84% center;
+    height: 72%;
   }
   .bio {
     grid-template-columns: 1fr;

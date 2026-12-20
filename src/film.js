@@ -41,7 +41,7 @@ export function setupFilm() {
   const video = film.querySelector("video");
   const reduce = matchMedia("(prefers-reduced-motion:reduce)");
   let timer;
-  let videoTimer;
+  let generation = 0;
   let built = false;
   const tracks = [];
 
@@ -60,6 +60,7 @@ export function setupFilm() {
       fill: "both",
     });
     tracks.push(track);
+    return track;
   }
 
   function run() {
@@ -71,6 +72,8 @@ export function setupFilm() {
     }
     film.showModal();
     skip.focus({ preventScroll: true });
+    const playId = ++generation;
+    video.preload = "auto";
     video.load();
     // A still title and the original footage remain available on manual
     // replay with reduced motion. No camera movement or falling leaves.
@@ -92,6 +95,7 @@ export function setupFilm() {
         ],
         duration,
         start,
+        "linear",
       );
       animate(
         selector + " .titles",
@@ -155,7 +159,13 @@ export function setupFilm() {
       3410,
       6040,
     );
-    videoTimer = setTimeout(() => video.play().catch(() => {}), 6040);
+    // Use the same animation clock for the video cue and the transitions.
+    // The poster holds the first frame until the camera clears the mist.
+    const cue = animate(".rushes", [], shots[2].start + 450, 0, "linear");
+    cue.onfinish = () => {
+      if (playId !== generation || !film.open) return;
+      video.play().catch(() => {});
+    };
     // One continuous veil crosses the cuts to carry the eye into each shot.
     animate(
       ".mist",
@@ -182,14 +192,21 @@ export function setupFilm() {
       0,
       "linear",
     );
-    animate(".sequence", [{ opacity: 1 }, { opacity: 0 }], 430, runtime - 430);
-    timer = setTimeout(close, runtime);
+    const fade = animate(
+      ".sequence",
+      [{ opacity: 1 }, { opacity: 0 }],
+      430,
+      runtime - 430,
+    );
+    fade.onfinish = () => {
+      if (playId === generation) close();
+    };
   }
 
   function close() {
     if (!film.open) return;
     clearTimeout(timer);
-    clearTimeout(videoTimer);
+    generation++;
     video.pause();
     film.close();
     for (const track of tracks) track.cancel();

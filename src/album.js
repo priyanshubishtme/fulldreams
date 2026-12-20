@@ -2,6 +2,12 @@ import { arrows } from "./controls.js";
 
 const moments = [
   [
+    "campus",
+    "The view from the court",
+    "Graphic Era Hill University",
+    "The campus seen across the basketball court",
+  ],
+  [
     "webathon",
     "Web-a-thon 2.0",
     "Haldwani · 1 October 2024",
@@ -56,6 +62,12 @@ const moments = [
     "Priyanshu holding his Innovista cheque",
   ],
   [
+    "presentation",
+    "Receiving the award · Play film",
+    "Innovista 2026 · Tech Geeks and Balaji Panorama",
+    "Award presentation at Innovista",
+  ],
+  [
     "stage",
     "On stage · Play film",
     "Innovista 2026 · Tech Geeks and Balaji Panorama",
@@ -77,12 +89,17 @@ export function setupAlbum() {
   function open(next) {
     index = next;
     const [name, title, where, alt] = moments[index];
-    const film = name === "stage";
+    const film = name === "stage" || name === "presentation";
     image.hidden = film;
     video.hidden = !film;
     video.pause();
     if (!dialog.open) dialog.showModal();
     if (film) {
+      video.src =
+        name === "stage"
+          ? "assets/events/innovista.mp4"
+          : "assets/events/presentation.mp4";
+      video.poster = "assets/events/" + name + ".webp";
       video.currentTime = 0;
       video.play().catch(() => {});
     } else {

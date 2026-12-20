@@ -1,3 +1,4 @@
+import { makePrint, setupPrintViewer } from "./prints.js";
 import { setupSearch } from "./search.js";
 import { chapters } from "./chapters.js";
 import { landscape } from "./landscape.js";
@@ -21,20 +22,14 @@ function createSpread(chapter, index) {
   const folio = document.createElement("span");
   folio.textContent = number(index + 1);
   folio.className = "folio";
-  if (chapter.photo) {
-    const print = document.createElement("img");
-    print.src = "assets/events/" + chapter.photo + ".webp";
-    print.className = "keepsake";
-    print.alt = chapter.label;
-    print.loading = "lazy";
-    spread.append(print);
-  }
+  spread.append(makePrint(chapter, index));
   spread.append(paragraph, folio);
   return spread;
 }
 
 function face(spread, side) {
   const wrapper = document.createElement("div");
+  wrapper.inert = true;
   wrapper.className = "leaf " + side;
   wrapper.setAttribute("aria-hidden", "true");
   wrapper.append(spread.cloneNode(true));
@@ -85,6 +80,7 @@ export function setupStory(section) {
     go(current + direction),
   );
   setupSearch(section, () => current, go);
+  setupPrintViewer(book);
   async function go(next) {
     const direction = Math.sign(next - current);
     if (!direction) return;

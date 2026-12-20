@@ -20,6 +20,7 @@ export function setupWork(section) {
   const category = section.querySelector(".category");
   const motion = matchMedia("(prefers-reduced-motion:reduce)");
   let angle = 0;
+  let progress = 0;
   let offset = 0;
   let selected;
   let paused = motion.matches;
@@ -39,7 +40,8 @@ export function setupWork(section) {
         0,
         1 - distance / arc - Math.abs(offset - selected.row),
       );
-      selected.button.style.transform += " scale(" + (1 + factor * 0.58) + ")";
+      selected.button.style.transform +=
+        " scale(" + (1 + factor * progress * 0.64) + ")";
     }
   }
 
@@ -52,10 +54,13 @@ export function setupWork(section) {
     if (selected) {
       const remaining = relativeAngle(selected.angle - angle);
       const factor = motion.matches ? 1 : 1 - Math.exp(-elapsed / 106);
+      progress += (1 - progress) * factor;
       angle += remaining * factor;
       offset += (selected.row - offset) * factor;
       moving =
-        Math.abs(remaining) > 0.02 || Math.abs(offset - selected.row) > 0.002;
+        progress < 0.999 ||
+        Math.abs(remaining) > 0.02 ||
+        Math.abs(offset - selected.row) > 0.002;
     } else if (!dragging && !paused) {
       if (time > waitUntil) angle = (angle + elapsed * 0.0033) % 360;
       moving = true;
@@ -69,6 +74,7 @@ export function setupWork(section) {
 
   function show(screen) {
     if (selected) selected.button.setAttribute("aria-pressed", "false");
+    progress = motion.matches ? 1 : 0;
     selected = screen;
     section.classList.toggle("chosen", !!screen);
     rotation.hidden = !!screen;

@@ -24,11 +24,11 @@ test("page resources are available from the root folder", () => {
   }
 });
 
-test("both contact links use the same email address", () => {
+test("all contact links use the same email address", () => {
   const addresses = [...html.matchAll(/mailto:([^"]+)"/g)].map(
     (match) => match[1],
   );
-  assert.equal(addresses.length, 3);
+  assert.equal(addresses.length, 4);
   assert.equal(new Set(addresses).size, 1);
   assert.equal(addresses[0], "priyanshubisht.dev@gmail.com");
   assert.ok(
@@ -57,3 +57,26 @@ for (const project of projects) {
     assert.equal(file.toString("ascii", 8, 12), "WEBP");
   });
 }
+
+test("the intro plays the award handover and keeps the longer recap available", () => {
+  const intro = html.split('class="shot rushes"')[1].split("</video>")[0];
+  assert.match(intro, /poster="assets\/events\/presentation.webp"/);
+  assert.match(intro, /src="assets\/events\/presentation.mp4"/);
+  assert.ok(html.includes("assets/events/innovista.mp4"));
+  assert.ok(intro.includes("muted"));
+  assert.ok(intro.includes("playsinline"));
+});
+
+test("the contact heading, footer, and résumé agree", () => {
+  const address = "priyanshubisht.dev@gmail.com";
+  const footer = html.split("<footer>")[1];
+  const resume = readFileSync(
+    new URL("../resume.html", import.meta.url),
+    "utf8",
+  );
+  for (const text of [html, footer, resume]) {
+    assert.ok(text.includes("mailto:" + address));
+    assert.ok(!text.includes("priyanshubisht.me@gmail.com"));
+  }
+  assert.ok(footer.split("</h3>")[0].includes("mailto:" + address));
+});

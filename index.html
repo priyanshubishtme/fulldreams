@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="src/info.css" />
     <link href="src/gallery.css" rel="stylesheet" />
     <link rel="stylesheet" href="src/memories.css" />
+    <link rel="stylesheet" href="src/film.css" />
+    <link rel="preload" as="image" href="assets/arrival.webp" />
   </head>
   <body>
     <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -34,6 +36,57 @@
         <path d="M12 2v19m-8-8 8 8 8-8" />
       </symbol>
     </svg>
+    <dialog class="film" aria-label="Priyanshu Bisht, opening film">
+      <div class="sequence" aria-hidden="true">
+        <div class="shot arrival">
+          <img src="assets/arrival.webp" alt="" />
+          <div class="leaves"></div>
+          <div class="titles">
+            <small>Uttarakhand, India</small>
+            <p>Priyanshu<br />Bisht</p>
+          </div>
+        </div>
+        <div class="shot workshop">
+          <img src="assets/studio.webp" alt="" />
+          <div class="window"><i></i><i></i></div>
+          <div class="titles">
+            <small>Full stack developer</small>
+            <p>Sketch.<br />Code. Test.</p>
+          </div>
+        </div>
+        <div class="shot rushes">
+          <div class="filmstrip"></div>
+          <video
+            muted
+            playsinline
+            preload="none"
+            poster="assets/events/stage.webp"
+            src="assets/events/innovista.mp4"
+          ></video>
+          <div class="titles">
+            <small>Innovista · 2026</small>
+            <p>Off screen.</p>
+          </div>
+        </div>
+        <div class="mist"></div>
+      </div>
+      <div class="film-top">
+        <img width="46" src="assets/mark.svg" alt="" /><button
+          class="skip"
+          autofocus
+        >
+          Skip intro <svg><use href="#out" /></svg>
+        </button>
+      </div>
+      <div class="credits">
+        <a href="mailto:priyanshubisht.dev@gmail.com"
+          >priyanshubisht.dev@gmail.com</a
+        >
+        <a href="https://github.com/priyanshubishtme">GitHub</a>
+        <a href="https://linkedin.com/in/priyanshubishtme">LinkedIn</a>
+      </div>
+      <div class="progress"></div>
+    </dialog>
     <header>
       <a class="brand" href="#home"
         ><img src="assets/mark.svg" alt="" width="45" height="40" />Priyanshu
@@ -85,6 +138,16 @@
         />
         <div class="base">
           <div class="social">
+            <button
+              class="replay"
+              aria-label="Replay opening film"
+              title="Replay opening film"
+            >
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M10 8v8l6-4z" fill="currentColor" />
+              </svg>
+            </button>
             <a href="https://github.com/priyanshubishtme" aria-label="GitHub"
               ><svg viewBox="0 0 24 24">
                 <path
@@ -237,6 +300,9 @@
               Outside work, I like walking younger students through the parts of
               coding that once tripped me up.
             </p>
+            <a class="read" href="assets/Priyanshu-Bisht.pdf" download
+              >Download résumé · PDF <svg><use href="#down" /></svg
+            ></a>
           </div>
           <dl>
             <dt>Experience</dt>

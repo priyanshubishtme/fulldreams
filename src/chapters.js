@@ -18,7 +18,7 @@ export const chapters = [
     title: "One lab, four screens",
     label: "Web-a-thon 2.0 · 1 October 2024",
     photo: "webathon",
-    text: "I’d just started my BCA when I took part in Web-a-thon at the Haldwani campus. Look at the photo. Same black shirts, same row of computers, and all of us leaning in.",
+    text: "I’d just started my BCA when I took part in Web-a-thon at the Haldwani campus. Four of us in matching shirts, leaning into our screens. That’s how I remember the lab.",
     palette: ["#cee9ec", "#e6f4d2", "#91b7a7", "#589485", "#2f726a", "#144d56"],
     sun: [126, 123],
   },
@@ -63,7 +63,7 @@ export const chapters = [
   {
     title: "A place of my own",
     label: "Making this portfolio",
-    text: "My last portfolio was a little town. You could walk from one project to the next. This time I wanted to include the bits that never make it into a GitHub repo. The photos on the next wall are my favourite part.",
+    text: "My last portfolio was a little town. You could walk from one project to the next. This time I wanted to include the bits that never make it into a GitHub repo. Those moments are on the photo wall below.",
     palette: ["#101a39", "#635f95", "#4f537e", "#353e67", "#202d50", "#121c38"],
     sun: [171, 115],
     night: true,

@@ -1,6 +1,6 @@
 # Full Dreams
 
-Priyanshu Bisht’s personal portfolio. The cover, project gallery, illustrated book and studio share one scrolling page. Everything runs in the browser with native ES modules. No build step, tracking scripts or API keys are required.
+Priyanshu Bisht’s personal portfolio. The opening film, cover, rotating project wall, illustrated book, campus photo album and studio share one scrolling page. Everything runs in the browser with native ES modules. No build step, tracking scripts or API keys are required.
 
 ## Run locally
 
@@ -10,15 +10,17 @@ Serve this folder over HTTP. Opening index.html as a file will block module impo
 python -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open [the preview](http://127.0.0.1:4173/). For hosting, publish index.html together with the src and assets directories. All paths are relative so a project subdirectory works too.
+Open [the preview](http://127.0.0.1:4173/). For hosting, publish index.html and resume.html together with the src and assets directories. All paths are relative so a project subdirectory works too.
 
 ## Edit the portfolio
 
-- Update project names, descriptions, repositories and image captions in `src/projects.js`. Store WebP previews under `assets/work`. Update the decorative wall separately in `src/work.js` if an image is removed.
+- Update project names, descriptions, repositories and image captions in `src/projects.js`. Store WebP previews under `assets/work`. The wall and tunnel both read from that list.
 - Edit the book in `src/chapters.js`. Keep the copy short enough for one phone screen. Each palette supplies the sky, horizon and four hill colors. Sun coordinates use the 1000 by 600 landscape view box.
 - Update the introduction, education, experience, contact links and page metadata in `index.html`. The copy button reads the address from the footer.
 - Keep shared controls and gesture behavior in `src/controls.js`. Each section has its own stylesheet.
 - The ambient music is synthesized locally in `src/sound.js` and remains silent until activated.
+
+Edit the résumé in `resume.html`. Print at A4 with no margins or headers and save to `assets/Priyanshu-Bisht.pdf` after updating it.
 
 ## Check changes
 
@@ -28,7 +30,7 @@ Run the dependency-free tests with Node 22.18 or later.
 node --test
 ```
 
-For a browser pass, test the four navigation links, both arrow controls, touch swipes, initial sound state and email copying. Check the first and last pages of the book with reduced motion turned on. Test at 320, 390, 768 and 1440 pixels wide.
+For a browser pass, test all five navigation links, dragging and selecting screens, chapter search, photo swipes, film playback, sound and email copying. Check the first and last pages of the book with reduced motion turned on. Test at 320, 390, 768 and 1440 pixels wide.
 
 ## Content and artwork
 
@@ -39,5 +41,7 @@ For a browser pass, test the four navigation links, both arrow controls, touch s
 - The board layout and simulation come from [ZenAlert](https://github.com/priyanshubishtme/zen-alert/tree/main/pcb).
 - The analytics design is credited to Rohit Singh Rawat in [LinkPulse](https://github.com/priyanshubishtme/pulse).
 - The foothill town preview comes from [Little Universe](https://github.com/priyanshubishtme/cool-website/tree/main/tests/artifacts).
-- The cover character and mountain studio are original AI illustrations. The character is a stylized avatar. The landscape in the book is drawn in code.
+- The cover uses my outdoor portrait from Prakuti. The opening campus painting is based on my Graphite photo. The studio, campus painting and back-facing figure use AI-generated artwork. The book landscapes are drawn in code.
+- Campus pictures come from my event folders. The muted stage excerpt comes from the Innovista Day 3 recap credited to Tech Geeks and Balaji Panorama.
+- Change the opening sequence in `src/film.js` and the album captions in `src/album.js`. Section links skip the opening. The play icon on the cover replays it.
 - DM Sans and Caveat are self-hosted under the SIL Open Font License. License files are included in assets.

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Priyanshu Bisht — Résumé</title>
+    <style>
+      @font-face {
+        font-family: DM;
+        src: url(assets/dmsans.ttf);
+        font-weight: 100 1000;
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #fff;
+        color: #102f3a;
+        margin: 0 auto;
+        width: min(100%, 210mm);
+        padding: 15mm 17mm;
+        font:
+          10.7pt/1.42 DM,
+          sans-serif;
+      }
+      header {
+        border-top: 5px solid #13596a;
+        padding-top: 14px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 34pt;
+        line-height: 1.2;
+        letter-spacing: -0.05em;
+      }
+      header p {
+        font-size: 13pt;
+        color: #155567;
+        font-weight: 600;
+        margin-top: 3px;
+      }
+      address {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+        margin-top: 10px;
+        font-style: normal;
+        font-size: 10.3pt;
+      }
+      a {
+        color: #065c70;
+        text-underline-offset: 3px;
+      }
+      h2 {
+        font-size: 10pt;
+        letter-spacing: 0.12em;
+        color: #105d6c;
+        text-transform: uppercase;
+        border-bottom: 1px solid #94b1b8;
+        padding-bottom: 5px;
+        margin: 20px 0 9px;
+      }
+      h3 {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 12pt;
+        line-height: 1.32;
+        margin-bottom: 4px;
+        gap: 8px;
+      }
+      small {
+        font-size: 9.6pt;
+        font-weight: 500;
+        color: #36505c;
+      }
+      article + article {
+        margin-top: 13px;
+      }
+      p + p {
+        margin-top: 5px;
+      }
+      @media screen and (max-width: 650px) {
+        body {
+          padding: 6vw;
+        }
+        h3 {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Priyanshu Bisht</h1>
+      <p>Full stack developer · Rudrapur, Uttarakhand, India</p>
+      <address>
+        <a href="mailto:priyanshubisht.dev@gmail.com"
+          >priyanshubisht.dev@gmail.com</a
+        >
+        <a href="https://github.com/priyanshubishtme"
+          >github.com/priyanshubishtme</a
+        >
+        <a href="https://linkedin.com/in/priyanshubishtme">LinkedIn</a>
+      </address>
+    </header>
+    <main>
+      <h2>Experience</h2>
+      <h3>
+        Software Engineer Intern · ElvoraGo
+        <small>September 2026 – Present</small>
+      </h3>
+      <p>
+        I speak with clients about what they need, turn those conversations into
+        requirements and coordinate delivery. I build the web interfaces, APIs
+        and database features behind those requirements.
+      </p>
+      <h2>Selected projects</h2>
+      <article>
+        <h3>
+          <a href="https://github.com/priyanshubishtme/ashapur_customer"
+            >AshaPure</a
+          ><small>React · Node.js · Express · MongoDB</small>
+        </h3>
+        <p>
+          Built a dairy storefront for one-time orders and recurring deliveries.
+          Connected checkout, rewards and role-based access across 18 frontend
+          routes and 25 REST endpoints.
+        </p>
+      </article>
+      <article>
+        <h3>
+          <a href="https://github.com/priyanshubishtme/arena-self-driving"
+            >Arena Self-Driving</a
+          ><small>Python · Gymnasium · FastAPI</small>
+        </h3>
+        <p>
+          Recorded my driving in a highway simulator and used the same
+          demonstrations to train DQN and SARSA agents. Streamed training
+          metrics to the browser to compare their progress.
+        </p>
+      </article>
+      <article>
+        <h3>
+          <a href="https://github.com/priyanshubishtme/pulse">LinkPulse</a
+          ><small>TypeScript · React · Express · PostgreSQL</small>
+        </h3>
+        <p>
+          Built tools to create short links and QR codes, manage redirect rules
+          and track clicks across campaigns.
+        </p>
+      </article>
+      <article>
+        <h3>
+          <a href="https://github.com/priyanshubishtme/zen-coders">AccessFix</a
+          ><small>Zen Coders · Graphite ’26</small>
+        </h3>
+        <p>
+          Worked with a four-person team on an accessibility checker that
+          previews changes to HTML and runs the checks again so developers can
+          compare the results.
+        </p>
+      </article>
+      <h2>Education</h2>
+      <h3>
+        Graphic Era Hill University
+        <small>July 2024 – July 2027 expected</small>
+      </h3>
+      <p>
+        Bachelor of Computer Applications, AI &amp; Data Science · CGPA 9.48
+      </p>
+      <h2>Technical skills</h2>
+      <p>
+        <strong>Languages</strong> &nbsp; JavaScript, TypeScript, Java, Python,
+        SQL
+      </p>
+      <p>
+        <strong>Tools and frameworks</strong> &nbsp; React, Node.js, Express,
+        FastAPI, MySQL, MongoDB, PostgreSQL, Git
+      </p>
+      <h2>Recognition</h2>
+      <p>
+        CodeCraft 2025 · First place, Bhimtal &nbsp; / &nbsp; Design Spark 2026
+        · Runner-up
+      </p>
+      <p>
+        Innovista 2026 · Consolation prize &nbsp; / &nbsp; Graphite ’26 ·
+        Certificate of Excellence
+      </p>
+    </main>
+  </body>
+</html>

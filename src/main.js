@@ -1,8 +1,11 @@
+import { setupAlbum } from "./album.js";
+import { setupFilm } from "./film.js";
 import { setupAudio } from "./sound.js";
 import { setupWork } from "./work.js";
 import { setupStory } from "./story.js";
 import { setupInfo } from "./info.js";
 
+setupFilm();
 setupAudio(document.querySelector(".sound"));
 
 const cover = document.querySelector(".cover");
@@ -22,5 +25,4 @@ setupWork(document.querySelector("#work"));
 setupStory(document.querySelector("#story"));
 setupInfo();
 
-import { setupAlbum } from "./album.js";
 setupAlbum();

@@ -28,8 +28,9 @@ test("both contact links use the same email address", () => {
   const addresses = [...html.matchAll(/mailto:([^"]+)"/g)].map(
     (match) => match[1],
   );
-  assert.equal(addresses.length, 2);
+  assert.equal(addresses.length, 3);
   assert.equal(new Set(addresses).size, 1);
+  assert.equal(addresses[0], "priyanshubisht.dev@gmail.com");
   assert.ok(
     html.includes(">" + addresses[0] + "<") ||
       html.includes(">" + addresses[0] + "\n"),

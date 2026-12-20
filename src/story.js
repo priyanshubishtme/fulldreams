@@ -1,3 +1,4 @@
+import { turnBook, turnSingle } from "./page-turn.js";
 import { makePrint, setupPrintViewer } from "./prints.js";
 import { setupSearch } from "./search.js";
 import { chapters } from "./chapters.js";
@@ -27,84 +28,39 @@ function createSpread(chapter, index) {
   return spread;
 }
 
-function face(spread, side) {
-  const wrapper = document.createElement("div");
-  wrapper.inert = true;
-  wrapper.className = "leaf " + side;
-  wrapper.setAttribute("aria-hidden", "true");
-  wrapper.append(spread.cloneNode(true));
-  return wrapper;
-}
-
-function turn(book, oldPage, newPage, direction) {
-  const forward = direction === 1;
-  const startSide = forward ? "right" : "left";
-  const endSide = forward ? "left" : "right";
-  const front = face(oldPage, startSide);
-  const back = face(newPage, endSide);
-  const still = face(oldPage, endSide);
-  book.append(still, front, back);
-
-  const angle = forward ? -90 : 90;
-  const start = front.animate(
-    [
-      { transform: "rotateY(0deg)", filter: "brightness(1)" },
-      { transform: "rotateY(" + angle + "deg)", filter: "brightness(.65)" },
-    ],
-    { duration: 310, easing: "ease-in", fill: "forwards" },
-  );
-  const finish = back.animate(
-    [
-      { transform: "rotateY(" + -angle + "deg)", filter: "brightness(.65)" },
-      { transform: "rotateY(0deg)", filter: "brightness(1)" },
-    ],
-    { duration: 310, delay: 310, easing: "ease-out", fill: "both" },
-  );
-  return finish.finished.finally(() => {
-    start.cancel();
-    front.remove();
-    back.remove();
-    still.remove();
-  });
-}
-
 export function setupStory(section) {
   const book = section.querySelector(".book");
   const spreads = chapters.map(createSpread);
-  const canTurn = matchMedia(
-    "(min-width:761px) and (prefers-reduced-motion:no-preference)",
-  );
+  const wide = matchMedia("(min-width:761px)");
+  const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   let current = 0;
-  let turning = false;
+  let pending = 0;
+  let active;
+  const settle = () => active?.finish();
+  reduced.addEventListener("change", settle);
+  new ResizeObserver(settle).observe(book);
   const update = arrows(section, "chapter", (direction) =>
-    go(current + direction),
+    go(pending + direction),
   );
   setupSearch(section, () => current, go);
   setupPrintViewer(book);
   async function go(next) {
-    const direction = Math.sign(next - current);
-    if (!direction) return;
-    if (turning || !spreads[next]) return;
-    const oldPage = spreads[current];
-    const newPage = spreads[next];
-    current = next;
-    book.replaceChildren(newPage);
-    update(current, spreads.length, false);
-    if (canTurn.matches) {
-      turning = true;
-      try {
-        await turn(book, oldPage, newPage, direction);
-      } finally {
-        turning = false;
-      }
-    } else if (matchMedia("(prefers-reduced-motion:no-preference)").matches) {
-      newPage.animate(
-        [
-          { opacity: 0.4, translate: direction * 30 + "px 0" },
-          { opacity: 1, translate: "0 0" },
-        ],
-        { duration: 350 },
-      );
+    if (!spreads[next]) return;
+    pending = next;
+    if (active) return;
+    while (pending !== current) {
+      const direction = Math.sign(pending - current);
+      const oldPage = spreads[current];
+      current = pending;
+      const newPage = spreads[current];
+      book.replaceChildren(newPage);
+      update(current, spreads.length, false);
+      if (reduced.matches) continue;
+      active = wide.matches
+        ? turnBook(book, oldPage, newPage, direction)
+        : turnSingle(book, oldPage, direction);
+      await active.finished;
+      active = null;
     }
   }
   book.append(spreads[0]);

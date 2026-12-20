@@ -125,5 +125,5 @@ test("the handover remains visible until the cover starts to appear", () => {
   const { end } = playbackWindow(last);
   assert.ok(fadeStart - last.cue >= 2500);
   assert.ok(end >= fadeStart);
-  assert.ok(exitDuration >= 500);
+  assert.ok(exitDuration >= 300 && exitDuration <= 400);
 });

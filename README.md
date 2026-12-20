@@ -14,11 +14,18 @@ Open [the preview](http://127.0.0.1:4173/). For hosting, publish index.html and 
 
 ## Edit the portfolio
 
-- Update project names, descriptions, repositories and image captions in `src/projects.js`. Store WebP previews under `assets/work`. The wall and tunnel both read from that list.
+- Update project names, descriptions, repositories and image captions in `src/projects.js`. Store WebP previews under `assets/work`. The rotating wall reads from that list.
 - Edit the book in `src/chapters.js`. The print on each spread opens at full size. Use a short caption and descriptive alt text. Image names resolve through `src/prints.js`. Keep the copy short enough for one phone screen. Each palette supplies the sky, horizon and four hill colors. Sun coordinates use the 1000 by 600 landscape view box.
 - Update the introduction, education, experience, contact links and page metadata in `index.html`. The copy button reads the address from the footer.
 - Keep shared controls and gesture behavior in `src/controls.js`. Each section has its own stylesheet.
 - The ambient music is synthesized locally in `src/sound.js` and stays off until a visitor turns it on. The film and cover share a single sound control state.
+
+### Navigation and motion
+
+- Keep the opening title on fresh loads, reloads and direct links. Start the film when the tab is visible. Preserve the destination after dismissal.
+- Regular scrolling follows the page. Long section jumps use a short dissolve in browsers with View Transitions support. Leave native anchor navigation available for reduced motion and other browsers.
+- Keep the 3D page turn below 500 ms and the single-page transition below 300 ms. The paper model in `src/page-turn.js` uses equal-width segments so the sheet can bend without changing length.
+- Use the shared closing colors in `src/horizon.css` for the studio, credentials and footer. Check the lightest part of each blue gradient before changing the text colors.
 
 ### Behind the screen
 
@@ -73,6 +80,6 @@ For a browser pass, test all five navigation links, dragging and selecting scree
 - The analytics design is credited to Rohit Singh Rawat in [LinkPulse](https://github.com/priyanshubishtme/pulse).
 - The foothill town preview comes from [Little Universe](https://github.com/priyanshubishtme/cool-website/tree/main/tests/artifacts).
 - The cover is an AI illustration based on my photos. My original Prakuti portrait appears on the first page of the book. The opening campus painting is based on my Graphite photo. The illustrated desk scene, campus painting and back-facing figure use AI-generated artwork. The book landscapes are drawn in code.
-- Campus pictures come from my event folders. After Graphic Era, the speaker and audience appear from 00:28.32 to 00:32.26. The intro closes with the award handover from 00:24.02 to 00:25.51 at a slower speed. Both muted stage excerpts come from the Innovista Day 3 recap credited to Tech Geeks and Balaji Panorama.
-- Adjust the nine-second cut in `src/timeline.js`. Playback lives in `src/film.js` and album captions in `src/album.js`. Section links skip the opening. The play icon on the cover replays it.
+- Campus pictures come from my event folders. After Graphic Era, the speaker and audience appear from 00:28.60 to 00:32.08. The intro closes with the award handover from 00:24.02 to 00:25.51 at a slower speed. Both muted stage excerpts come from the Innovista Day 3 recap credited to Tech Geeks and Balaji Panorama.
+- Adjust the eight-second cut in `src/timeline.js`. Playback lives in `src/film.js` and album captions in `src/album.js`. The splash also runs on reloads and direct section URLs. Reduced motion uses a brief still title. The play icon on the cover replays it.
 - DM Sans and Caveat are self-hosted under the SIL Open Font License. License files are included in assets.

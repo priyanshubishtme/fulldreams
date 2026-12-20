@@ -165,7 +165,7 @@ nav a[aria-current]:after {
     ),
     radial-gradient(ellipse at 82% 62%, #328b953d, transparent 32%);
   transform: translateX(calc(var(--shift, 0px) * -3));
-  transition: transform 1s ease-out;
+  transition: transform 320ms ease-out;
 }
 .cover:after,
 #story:after {
@@ -238,7 +238,7 @@ h1 img {
   left: 50%;
   height: min(82svh, 53vw);
   transform: translateX(calc(-50% + var(--shift, 0px)));
-  transition: transform 0.7s ease-out;
+  transition: transform 280ms ease-out;
   filter: drop-shadow(10px 14px 14px #001b2480);
   pointer-events: none;
 }

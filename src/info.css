@@ -1,5 +1,6 @@
 #info {
-  background: #052b30;
+  background: var(--night-teal);
+  color: var(--closing-text);
 }
 .studio {
   min-height: max(100svh, 580px);
@@ -68,7 +69,7 @@ footer h3,
   font-size: clamp(45px, 6vw, 110px);
 }
 .bio p {
-  color: #e2ede8;
+  color: #e6f1f4;
   max-width: 46ch;
   font-size: clamp(17px, 1.35vw, 23px);
   margin-top: 1em;
@@ -81,13 +82,13 @@ footer h3,
 }
 .bio dt,
 .bio dd {
-  border-top: 1px solid #b1d8da4a;
+  border-top: 1px solid #54798e;
   padding: 22px 0;
 }
 .bio dt {
   font-size: 13px;
   letter-spacing: 0.04em;
-  color: #afd4d6;
+  color: var(--closing-secondary);
 }
 .bio dd {
   margin: 0;
@@ -95,11 +96,11 @@ footer h3,
 }
 .bio small {
   display: block;
-  opacity: 0.75;
+  color: var(--closing-secondary);
   margin-top: 4px;
 }
 footer {
-  padding: 8svh var(--edge) 4svh;
+  padding: 6svh var(--edge) 4svh;
   background:
     radial-gradient(ellipse at top left, #337e83, transparent 91%), #041f2b;
 }
@@ -125,8 +126,8 @@ footer h3 svg {
 .email button {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border: 1px solid #fff5d47d;
   border-radius: 50%;
 }
@@ -141,13 +142,13 @@ footer h3 svg {
   letter-spacing: normal;
 }
 .end {
-  margin-top: 12svh;
+  margin-top: 8svh;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 22px;
   flex-wrap: wrap;
-  border-top: 1px solid #fff4d457;
+  border-top: 1px solid var(--closing-rule);
   padding: 28px 0 0;
   font-size: 15px;
 }
@@ -158,6 +159,12 @@ footer h3 svg {
 .top svg {
   transform: rotate(180deg);
   width: 18px;
+}
+footer .links a,
+footer .top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 footer a:hover {
   text-decoration: underline;
@@ -195,8 +202,7 @@ footer a:hover {
     font-size: 14px;
   }
   .email button {
-    width: 35px;
-    height: 35px;
+    flex-shrink: 0;
   }
   .email svg {
     width: 18px;

@@ -53,19 +53,25 @@ export function setupFilm() {
     return track;
   }
 
-  function run() {
+  function run(initial = false) {
     if (film.open) return;
-    if (!built) {
+    if (!built && !reduce.matches) {
       addLeaves(film.querySelector(".leaves"));
-
       built = true;
     }
     film.showModal();
+    document.documentElement.classList.remove("opening");
     skip.focus({ preventScroll: true });
     const playId = ++generation;
+    if (initial && reduce.matches) {
+      film.classList.add("still");
+      film.querySelector(".arrival").classList.add("current-shot");
+      timers.add(setTimeout(close, 1200));
+      return;
+    }
     for (const { video, offset, rate } of clips) {
       video.preload = "auto";
-      video.load();
+      if (!video.readyState) video.load();
       video.currentTime = offset;
       video.playbackRate = rate;
     }
@@ -153,27 +159,28 @@ export function setupFilm() {
   }
 
   skip.addEventListener("click", close);
-  replay.addEventListener("click", run);
+  replay.addEventListener("click", () => run());
   film.addEventListener("cancel", (event) => {
     event.preventDefault();
     close();
   });
-  film.addEventListener(
-    "wheel",
-    (event) => {
-      if (event.deltaY > 10) close();
-    },
-    { passive: true },
-  );
-  let start;
-  film.addEventListener(
-    "touchstart",
-    (event) => (start = event.touches[0]?.clientY),
-    { passive: true },
-  );
-  film.addEventListener("touchend", (event) => {
-    if (start - event.changedTouches[0].clientY > 48) close();
-  });
+  // Trackpad momentum from the previous page should never skip the film.
+  // The explicit skip control and Escape remain available at all times.
   reduce.addEventListener("change", close);
-  if (!location.hash && !reduce.matches && window.scrollY === 0) run();
+  // A new background tab may stay hidden longer than the entire film.
+  // Start the clock only once the visitor can actually see the title.
+  let waitingForEntry = true;
+  function enterWhenVisible() {
+    if (!waitingForEntry || document.hidden) return;
+    waitingForEntry = false;
+    run(true);
+  }
+  document.addEventListener("visibilitychange", enterWhenVisible);
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    close();
+    waitingForEntry = true;
+    enterWhenVisible();
+  });
+  enterWhenVisible();
 }

@@ -1,0 +1,26 @@
+/* The previous section stays behind the incoming view while it dissolves. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) {
+    animation-duration: 340ms;
+  }
+  ::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: section-in 340ms cubic-bezier(0.18, 0.7, 0.3, 1) both;
+  }
+  @keyframes section-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
+    animation: none;
+  }
+}

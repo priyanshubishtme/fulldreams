@@ -34,7 +34,7 @@ export function setupPortrait() {
         { opacity: 0, translate: "0 30px" },
         { opacity: 1, translate: "0 0" },
       ],
-      { duration: 460, easing: "cubic-bezier(.19,.78,.33,1)" },
+      { duration: 360, easing: "cubic-bezier(.19,.78,.33,1)" },
     );
   }
 

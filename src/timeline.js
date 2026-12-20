@@ -3,7 +3,7 @@
 const campus = {
   selector: ".arrival",
   start: 0,
-  duration: 2580,
+  duration: 2100,
 };
 
 // Start each clip during its dissolve. Derive the end from the source
@@ -20,12 +20,12 @@ function eventShot(selector, start, cue, sourceStart, sourceEnd) {
   };
 }
 
-const audience = eventShot(".auditorium", 1920, 2110, 320, 4260);
-const handover = eventShot(".rushes", 5480, 5650, 0, 3380);
+const audience = eventShot(".auditorium", 1720, 1840, 600, 4080);
+const handover = eventShot(".rushes", 5020, 5130, 180, 3200);
 
 export const shots = [campus, audience, handover];
 export const runtime = handover.start + handover.duration;
-export const exitDuration = 620;
+export const exitDuration = 380;
 
 export function playbackWindow(shot) {
   const length = shot.sourceEnd - shot.sourceStart;
@@ -72,9 +72,9 @@ export function titleFrames(index) {
       transform: "translateY(8px)",
       offset: (enter * 0.45) / shot.duration,
     },
-    { opacity: 1, transform: "none", offset: (enter + 450) / shot.duration },
+    { opacity: 1, transform: "none", offset: (enter + 280) / shot.duration },
     { opacity: 1, transform: "none", offset: leave / shot.duration },
-    { opacity: 0, transform: "none", offset: (leave + 420) / shot.duration },
+    { opacity: 0, transform: "none", offset: (leave + 220) / shot.duration },
   ];
 }
 

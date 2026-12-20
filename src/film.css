@@ -1,3 +1,19 @@
+.opening .film:not([open]) {
+  display: block;
+  z-index: 100;
+}
+.opening .arrival,
+.film.still .arrival.current-shot {
+  opacity: 1;
+}
+.opening .film-top,
+.opening .credits,
+.opening .progress {
+  visibility: hidden;
+}
+.film.still .leaves {
+  display: none;
+}
 .film {
   background: #0b3340;
   color: var(--cream);
@@ -240,8 +256,7 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .album-title,
-    .end {
+    .album-title {
       animation: enter-copy linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 62%;
@@ -266,38 +281,4 @@
 }
 .cover {
   box-shadow: inset 0 -8svh 10svh -9svh #020e15;
-}
-.passage {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  perspective: 72vmin;
-  z-index: 4;
-  background: radial-gradient(circle, #e8cb98, #8b6b46 44%, #021119 77%);
-}
-.passage > div {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-.passage > div > div {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  height: 198vmin;
-}
-.passage img {
-  display: block;
-  width: 100%;
-  height: 16.6667%;
-  object-fit: cover;
-  border: 0.38vmin solid #060d14;
-  filter: brightness(0.8);
-}
-.passage:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse, transparent 38%, #031421aa 90%);
 }

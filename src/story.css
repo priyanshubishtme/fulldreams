@@ -22,7 +22,7 @@
     0 7px #e8dec4,
     0 11px #102739,
     0 30px 45px -16px #402b1e88;
-  perspective: 1800px;
+  perspective: max(2200px, 180vw);
   container-type: inline-size;
 }
 .book:after {
@@ -127,15 +127,48 @@
   background: var(--ink);
   color: var(--cream);
 }
+
+.turn-layer,
+.paper-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.turn-layer {
+  transform-style: preserve-3d;
+  z-index: 2;
+}
+.paper-strip {
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform-origin: center center;
+}
+.paper-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.paper-shadow {
+  background: linear-gradient(
+    90deg,
+    transparent 28%,
+    #25170a66 49%,
+    #25170a66 51%,
+    transparent 72%
+  );
+  mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
+}
 @media (prefers-reduced-motion: no-preference) {
   #story.revealed .book {
-    animation: open-book 1s cubic-bezier(0.2, 0.65, 0.3, 1);
+    animation: open-book 320ms cubic-bezier(0.18, 0.75, 0.35, 1);
   }
   @keyframes open-book {
     from {
-      opacity: 0;
-      transform: perspective(1400px) rotateX(23deg) rotateZ(-5deg)
-        translateY(50px);
+      opacity: 0.7;
+      translate: 0 10px;
     }
   }
 }

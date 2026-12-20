@@ -1,4 +1,3 @@
-import { passage } from "./passage.js";
 import { revealOnce } from "./controls.js";
 import {
   makeScreens,
@@ -169,5 +168,4 @@ export function setupWork(section) {
   show(null);
   updateRotation();
   revealOnce(section);
-  passage(section);
 }

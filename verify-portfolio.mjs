@@ -89,6 +89,7 @@ async function filmPass() {
 
 async function albumPass() {
   const page = await openPage("reduce");
+  await page.locator(".film").waitFor({ state: "hidden" });
   const gallery = page.locator(".lightbox");
   const stage = gallery.locator(".album-stage");
   const caption = gallery.locator("figcaption");
@@ -170,10 +171,79 @@ async function albumPass() {
   await page.close();
 }
 
+async function entryAndStoryPass() {
+  const page = await openPage("no-preference");
+  const film = page.locator(".film");
+  const skip = film.locator(".skip");
+  const book = page.locator(".book");
+  const next = page.getByRole("button", { name: "Next chapter" });
+  const previous = page.getByRole("button", { name: "Previous chapter" });
+  page.setDefaultTimeout(5500);
+  await skip.click();
+  await page.locator('nav a[href="#story"]').click();
+  await page.waitForURL("**/#story");
+  await page.waitForFunction(
+    () =>
+      Math.abs(document.querySelector("#story").getBoundingClientRect().top) <
+      2,
+  );
+  await page.reload();
+  await film.waitFor({ state: "visible" });
+  await page.mouse.wheel(0, 160);
+  assert.ok(await film.isVisible());
+  await skip.click();
+  await page.waitForFunction(
+    () =>
+      Math.abs(document.querySelector("#story").getBoundingClientRect().top) <
+      2,
+  );
+  await next.click();
+  await book.locator(".turn-layer").waitFor();
+  await book.locator(".turn-layer").waitFor({ state: "detached" });
+  const folio = book.locator(":scope > .spread > .folio");
+  assert.equal(await folio.textContent(), "02");
+  await previous.click();
+  await book.locator(".turn-layer").waitFor({ state: "detached" });
+  assert.equal(await folio.textContent(), "01");
+  await next.evaluate((button) => {
+    button.click();
+    button.click();
+    button.click();
+  });
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".book > .spread > .folio").textContent === "04",
+  );
+  await book.locator(".turn-layer").waitFor({ state: "detached" });
+  assert.equal(await book.locator(".spread").count(), 1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await next.click();
+  await book.locator("[inert]").waitFor({ state: "detached" });
+  assert.equal(await folio.textContent(), "05");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await previous.click();
+  assert.equal(await folio.textContent(), "04");
+  assert.equal(await book.locator("[inert]").count(), 0);
+  await page.goto(url + "?entry=static#info");
+  await film.locator(".arrival.current-shot").waitFor();
+  assert.ok(
+    await film
+      .locator("video")
+      .evaluateAll((items) => items.every((item) => item.paused)),
+  );
+  await film.waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    () =>
+      Math.abs(document.querySelector("#info").getBoundingClientRect().top) < 2,
+  );
+  await page.close();
+  console.log("Splash, anchors and book turns passed");
+}
+
 async function layoutPass() {
   const page = await openPage("reduce");
   const film = page.locator(".film");
-  assert.ok(await film.isHidden());
+  await film.waitFor({ state: "hidden" });
   await page.locator(".replay").click();
   await film.locator(".current-shot").waitFor();
   await film.waitFor({ state: "hidden", timeout: runtime + 1000 });
@@ -234,6 +304,7 @@ async function layoutPass() {
 }
 
 try {
+  await entryAndStoryPass();
   await albumPass();
   await filmPass();
   await layoutPass();

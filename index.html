@@ -9,6 +9,16 @@
       name="description"
       content="Explore Priyanshu Bisht’s portfolio of web apps, experiments in machine learning, and the stories behind them. Built in Uttarakhand, India."
     />
+    <link rel="preload" as="image" href="assets/arrival.webp" />
+    <script>
+      // Paint the title while the rest of the modules arrive. If a script
+      // fails to load, never leave the page covered by a splash.
+      document.documentElement.classList.add("opening");
+      setTimeout(
+        () => document.documentElement.classList.remove("opening"),
+        4000,
+      );
+    </script>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="image" href="assets/priyanshu-illustrated.webp" />
     <link rel="stylesheet" href="src/cover.css" />
@@ -19,10 +29,11 @@
     <link href="src/gallery.css" rel="stylesheet" />
     <link rel="stylesheet" href="src/memories.css" />
     <link rel="stylesheet" href="src/film.css" />
-    <link rel="preload" as="image" href="assets/arrival.webp" />
+
     <link rel="stylesheet" href="src/prints.css" />
     <link rel="stylesheet" href="src/horizon.css" />
     <link rel="stylesheet" href="src/credentials.css" />
+    <link rel="stylesheet" href="src/navigation.css" />
   </head>
   <body>
     <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

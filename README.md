@@ -42,6 +42,21 @@ Run the dependency-free tests with Node 22.18 or later.
 node --test
 ```
 
+### Optional browser checks
+
+With Playwright and Chromium installed locally, run the following against the
+development server. Set the BROWSER_CHANNEL environment variable to msedge
+to use an installed copy of Edge instead.
+
+```sh
+node verify-portfolio.mjs http://127.0.0.1:4173/
+```
+
+The script exercises the intro, skip and replay controls, reduced motion,
+and keyboard access to the certificate and award lists. Review the screenshots
+in `test-results/` for the audience cut, the handover, and the contrast
+between the desk illustration and the text at six viewport sizes.
+
 For a browser pass, test all five navigation links, dragging and selecting screens, chapter search, photo swipes, film playback, sound and email copying. Check the first and last pages of the book with reduced motion turned on. Test at 320, 390, 768 and 1440 pixels wide.
 
 ## Content and artwork
@@ -54,6 +69,6 @@ For a browser pass, test all five navigation links, dragging and selecting scree
 - The analytics design is credited to Rohit Singh Rawat in [LinkPulse](https://github.com/priyanshubishtme/pulse).
 - The foothill town preview comes from [Little Universe](https://github.com/priyanshubishtme/cool-website/tree/main/tests/artifacts).
 - The cover is an AI illustration based on my photos. My original Prakuti portrait appears on the first page of the book. The opening campus painting is based on my Graphite photo. The illustrated desk scene, campus painting and back-facing figure use AI-generated artwork. The book landscapes are drawn in code.
-- Campus pictures come from my event folders. After Graphic Era, the speaker and audience appear from 00:28 to 00:32.30. The intro closes with the award handover from 00:24.02 to 00:25.51 at a slower speed. Both muted stage excerpts come from the Innovista Day 3 recap credited to Tech Geeks and Balaji Panorama.
-- Change the opening sequence in `src/film.js` and the album captions in `src/album.js`. Section links skip the opening. The play icon on the cover replays it.
+- Campus pictures come from my event folders. After Graphic Era, the speaker and audience appear from 00:28.72 to 00:32.20. The intro closes with the award handover from 00:24.02 to 00:25.51 at a slower speed. Both muted stage excerpts come from the Innovista Day 3 recap credited to Tech Geeks and Balaji Panorama.
+- Adjust the seven-second cut in `src/timeline.js`. Playback lives in `src/film.js` and album captions in `src/album.js`. Section links skip the opening. The play icon on the cover replays it.
 - DM Sans and Caveat are self-hosted under the SIL Open Font License. License files are included in assets.

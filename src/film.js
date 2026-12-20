@@ -1,9 +1,10 @@
-const shots = [
-  { selector: ".arrival", start: 0, duration: 3450 },
-  { selector: ".auditorium", start: 2940, duration: 4720, cue: 3260 },
-  { selector: ".rushes", start: 7140, duration: 3730, cue: 7520 },
-];
-const runtime = shots.at(-1).start + shots.at(-1).duration;
+import {
+  shots,
+  runtime,
+  playbackWindow,
+  dissolve,
+  mistFrames,
+} from "./timeline.js";
 
 function addLeaves(container) {
   for (let i = 0; i < 16; i++) {
@@ -42,6 +43,7 @@ export function setupFilm() {
     .filter((shot) => shot.cue)
     .map((shot) => ({
       ...shot,
+      ...playbackWindow(shot),
       video: film.querySelector(shot.selector + " video"),
     }));
   const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -78,9 +80,11 @@ export function setupFilm() {
     film.showModal();
     skip.focus({ preventScroll: true });
     const playId = ++generation;
-    for (const { video } of clips) {
+    for (const { video, offset, rate } of clips) {
       video.preload = "auto";
       video.load();
+      video.currentTime = offset;
+      video.playbackRate = rate;
     }
     if (reduce.matches) {
       // Manual replay shows the two clips without the moving camera.
@@ -97,36 +101,25 @@ export function setupFilm() {
           clip.video.pause();
           timers.delete(timer);
           showClip(index + 1);
-        }, clip.duration - 500);
+        }, clip.length);
         timers.add(timer);
       }
       showClip(0);
       return;
     }
     film.classList.remove("still");
-    for (const { selector, start, duration } of shots) {
-      animate(
-        selector,
-        [
-          { opacity: start ? 0 : 1 },
-          { opacity: 1, offset: 0.14 },
-          { opacity: 1, offset: 0.87 },
-          { opacity: 0 },
-        ],
-        duration,
-        start,
-        "linear",
-      );
+    for (const [index, { selector, start, duration }] of shots.entries()) {
+      animate(selector, dissolve(index), duration, start, "linear");
       animate(
         selector + " .titles",
         [
-          { transform: "translateY(36px)", opacity: 0 },
+          { transform: "translateY(16px)", opacity: 0 },
           { transform: "none", opacity: 1, offset: 0.23 },
           { transform: "none", opacity: 1, offset: 0.85 },
           { transform: "translateY(-12px)", opacity: 0 },
         ],
-        duration - 400,
-        start + 160,
+        duration - 160,
+        start + 60,
       );
     }
     animate(
@@ -134,9 +127,9 @@ export function setupFilm() {
       [
         { transform: "scale(1.04)" },
         { transform: "scale(1.12)", offset: 0.77 },
-        { transform: "scale(1.52)" },
+        { transform: "scale(1.19)" },
       ],
-      3450,
+      shots[0].duration,
     );
 
     animate(
@@ -162,43 +155,26 @@ export function setupFilm() {
     animate(
       ".rushes video",
       [
-        { transform: "translate(-50%,-50%) scale(.62)" },
-        { transform: "translate(-50%,-50%) scale(1)", offset: 0.5 },
-        { transform: "translate(-50%,-50%) scale(1.12)" },
+        { transform: "translate(-50%,-50%) scale(.88)" },
+        { transform: "translate(-50%,-50%) scale(1)", offset: 0.28 },
+        { transform: "translate(-50%,-50%) scale(1.04)" },
       ],
       shots[2].duration,
       shots[2].start,
     );
     // Both video cues run on the same clock as the image transitions.
-    for (const { video, cue, selector, start, duration } of clips) {
+    for (const { video, cue, selector, end: stopAt } of clips) {
       const begin = animate(selector, [], cue, 0, "linear");
       begin.onfinish = () => {
         if (playId === generation && film.open) video.play().catch(() => {});
       };
-      const end = animate(selector, [], start + duration - 100, 0, "linear");
+      const end = animate(selector, [], stopAt, 0, "linear");
       end.onfinish = () => {
         if (playId === generation) video.pause();
       };
     }
     // One continuous veil crosses the cuts to carry the eye into each shot.
-    animate(
-      ".mist",
-      [
-        { transform: "translate(0,0)", opacity: 1 },
-        { transform: "translate(8%,38%)", opacity: 0, offset: 0.085 },
-        { opacity: 0, offset: 0.245 },
-        { transform: "translate(0,0)", opacity: 0.68, offset: 0.295 },
-        { transform: "translate(-6%,-42%)", opacity: 0, offset: 0.354 },
-        { opacity: 0, offset: 0.61 },
-        { transform: "translate(0,0)", opacity: 0.34, offset: 0.68 },
-        { transform: "translate(6%,51%)", opacity: 0, offset: 0.724 },
-        { opacity: 0, offset: 0.93 },
-        { opacity: 0.1, transform: "translate(0,0)" },
-      ],
-      runtime,
-      0,
-      "linear",
-    );
+    animate(".mist", mistFrames(), runtime, 0, "linear");
     animate(
       ".progress",
       [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
@@ -209,8 +185,8 @@ export function setupFilm() {
     const fade = animate(
       ".sequence",
       [{ opacity: 1 }, { opacity: 0 }],
-      430,
-      runtime - 430,
+      260,
+      runtime - 260,
     );
     fade.onfinish = () => {
       if (playId === generation) close();

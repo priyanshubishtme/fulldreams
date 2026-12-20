@@ -235,13 +235,35 @@
   background: linear-gradient(var(--night-blue), var(--night-teal));
 }
 .studio:after {
+  content: "";
+  z-index: -1;
+  pointer-events: none;
   background:
-    linear-gradient(90deg, #051b26ad, transparent 58%),
-    linear-gradient(transparent 58%, #06263157 79%, var(--night-teal) 100%);
+    linear-gradient(
+      90deg,
+      #041b27fa 0%,
+      #041b27eb 25%,
+      #041b27bf 40%,
+      transparent 64%
+    ),
+    linear-gradient(transparent 77%, var(--night-teal));
   mask-image: linear-gradient(transparent, #000 16%);
 }
 .backdrop {
-  mask-image: linear-gradient(transparent, #000 16%, #000 91%, transparent);
+  mask-image: linear-gradient(transparent, #000 12%, #000 92%, transparent);
+}
+.studio .intro {
+  max-width: 40vw;
+  color: #fff8e5;
+  text-shadow: 0 2px 10px #01111d;
+}
+.studio .intro h2 {
+  font-size: min(7.4vw, 134px);
+}
+.studio .intro p:not(.category) {
+  font-size: clamp(17px, 1.45vw, 24px);
+  max-width: 34ch;
+  text-wrap: pretty;
 }
 .haze {
   pointer-events: none;
@@ -256,21 +278,56 @@ footer {
     linear-gradient(var(--night-teal), transparent 54%),
     radial-gradient(ellipse at 8% 60%, #286873, transparent 74%), #041f2b;
 }
-@media (max-width: 760px) {
-  .backdrop {
-    height: 68%;
-    object-position: 84% center;
-    mask-image: linear-gradient(transparent, #000 16%, #000 68%, transparent);
+/* Stack the illustration above the copy on tall or narrow viewports.
+   The text stays on solid teal even when it wraps at larger font sizes. */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .studio {
+    display: block;
+    min-height: 0;
+    padding: 0 0 5svh;
+    background: var(--night-teal);
   }
   .studio:after {
-    background: linear-gradient(
-      transparent 30%,
-      #061c2870 47%,
-      var(--night-teal) 67%
-    );
+    background: linear-gradient(var(--night-blue), transparent);
+    height: 10%;
+    mask-image: none;
+  }
+  .backdrop {
+    position: relative;
+    display: block;
+    height: clamp(300px, 88vw, 64svh);
+    object-position: 86% center;
+    mask-image: linear-gradient(#000 74%, transparent);
   }
   .studio .intro {
-    max-width: 37ch;
+    padding: 0 var(--edge);
+    margin-top: -1.5rem;
+    max-width: none;
+  }
+  .studio .intro h2 {
+    font-size: min(13vw, 85px);
+    margin: 16px 0;
+  }
+  .studio .intro p:not(.category) {
+    max-width: 46ch;
+  }
+}
+@media (min-width: 761px) and (max-height: 600px) and (orientation: landscape) {
+  .studio {
+    padding-block: 6svh;
+    min-height: 100svh;
+    align-items: center;
+  }
+  .studio .intro h2 {
+    margin: 12px 0;
+    font-size: min(6vw, 13svh);
+  }
+  .studio .intro p:not(.category) {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .studio .read {
+    margin-top: 16px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

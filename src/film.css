@@ -274,7 +274,6 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .album-title,
-    .bio,
     .end {
       animation: enter-copy linear both;
       animation-timeline: view();

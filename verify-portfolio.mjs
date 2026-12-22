@@ -2,6 +2,7 @@
 // Run with Playwright installed and the URL as the first argument.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
+import { projects } from "./src/projects.js";
 import { chromium } from "playwright";
 import { runtime, shots, playbackWindow } from "./src/timeline.js";
 
@@ -307,6 +308,172 @@ async function entryAndStoryPass() {
   console.log("Splash, anchors and book turns passed");
 }
 
+// Key repeat can cross several columns before a single camera move settles.
+// Exercise the real motion path as well as the reduced-motion sweep.
+async function movingWallPass() {
+  const page = await openPage("no-preference");
+  await page.locator(".skip").click();
+  await page.locator(".film").waitFor({ state: "hidden" });
+  const work = page.locator("#work");
+  await work.evaluate((section) =>
+    section.scrollIntoView({ behavior: "instant" }),
+  );
+  const pause = work.locator(".rotation");
+  await pause.click();
+  const first = work.locator('.panel[tabindex="0"]');
+  const title = await first.innerText();
+  await first.click();
+  const active = work.locator('.panel[aria-pressed="true"]');
+  assert.equal(await active.innerText(), title);
+  const start = projects.findIndex((project) => project.title === title);
+  assert.ok(start >= 0);
+  for (let step = 1; step <= 6; step++) {
+    await page.keyboard.press("ArrowRight");
+    const expected = projects[(start + step) % projects.length];
+    assert.equal(await active.innerText(), expected.title);
+    assert.ok(
+      await active.evaluate((button) => button === document.activeElement),
+    );
+  }
+  await page.waitForFunction(
+    () => {
+      const panel = document.querySelector('.panel[aria-pressed="true"]');
+      const room = panel.closest(".room").getBoundingClientRect();
+      const rect = panel.getBoundingClientRect();
+      return (
+        Math.abs(rect.left + rect.width / 2 - room.left - room.width / 2) < 1
+      );
+    },
+    null,
+    { timeout: 3000 },
+  );
+  await active.click();
+  assert.equal(await active.count(), 0);
+  assert.ok(await pause.isVisible());
+  await page.close();
+  console.log("Pointer selection and rapid keyboard navigation passed");
+}
+
+async function checkWallKeyboard(page, width) {
+  const wall = page.locator(".wall");
+  const panels = wall.locator(".panel");
+  const active = wall.locator('.panel[aria-pressed="true"]');
+  const center = wall.locator('.panel[tabindex="0"]');
+  const resume = page.locator(".resume-wall");
+  const rotation = page.locator("#work .rotation");
+  await page.locator("#work").evaluate((section) => {
+    section.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+  assert.equal(await center.count(), 1);
+  await center.focus();
+  const first = await center.innerText();
+  await page.keyboard.press("Enter");
+  const visited = new Set();
+  for (let step = 0; step < projects.length; step++) {
+    const name = await active.innerText();
+    const project = projects.find((item) => item.title === name);
+    assert.ok(project, name);
+    assert.ok(!visited.has(name), "Repeated " + name);
+    visited.add(name);
+    assert.equal(await active.count(), 1);
+    assert.equal(await center.innerText(), name);
+    assert.equal(await page.locator("#work h3").innerText(), name);
+    const link = page.locator("#work .repository");
+    assert.equal(
+      await link.getAttribute("href"),
+      "https://github.com/priyanshubishtme/" + project.repo,
+    );
+    assert.equal(
+      await link.getAttribute("aria-label"),
+      "View " + name + " on GitHub",
+    );
+    const state = await active.evaluate(async (button) => {
+      const image = button.querySelector("img");
+      await image.decode();
+      const panel = button.getBoundingClientRect();
+      const room = button.closest(".room").getBoundingClientRect();
+      return {
+        focused: document.activeElement === button,
+        centerError: Math.abs(
+          panel.left + panel.width / 2 - room.left - room.width / 2,
+        ),
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+        path: image.getAttribute("src"),
+      };
+    });
+    assert.ok(state.focused, name + " lost focus");
+    assert.ok(state.centerError < 1, name + " missed center");
+    assert.ok(state.width && state.height, name + " missing artwork");
+    assert.equal(state.path, "assets/work/" + project.image + ".webp");
+    if (
+      [
+        "git-faces",
+        "warmline",
+        "arena-self-driving",
+        "inkback",
+        "typo",
+        "skillbound",
+      ].includes(project.repo)
+    ) {
+      await page.screenshot({
+        path: output + "/" + project.repo + width + ".jpg",
+      });
+    }
+    await page.keyboard.press("ArrowRight");
+  }
+  assert.equal(visited.size, projects.length);
+  assert.equal(await active.innerText(), first);
+  const rows = new Set();
+  for (let step = 0; step < 3; step++) {
+    rows.add(await active.innerText());
+    await page.keyboard.press("ArrowDown");
+  }
+  assert.equal(rows.size, 3);
+  assert.equal(await active.innerText(), first);
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await active.innerText(), first);
+  await page.keyboard.press("Escape");
+  assert.equal(await active.count(), 0);
+  assert.equal(await resume.isVisible(), false);
+  assert.ok(
+    await rotation.evaluate((button) => button === document.activeElement),
+  );
+  assert.equal(await panels.locator("img").count(), await panels.count());
+}
+
+async function checkDivider(section) {
+  const metrics = await section.evaluate((element) => {
+    const bio = element.querySelector(".bio");
+    const rule = getComputedStyle(bio, "::before");
+    const intro = element.querySelector(".intro h2").getBoundingClientRect();
+    const title = bio.querySelector("h3").getBoundingClientRect();
+    const start = bio.getBoundingClientRect().top + parseFloat(rule.top);
+    return {
+      height: parseFloat(rule.height),
+      background: rule.backgroundColor,
+      left: parseFloat(rule.left),
+      right: parseFloat(rule.right),
+      titleLeft: title.left,
+      introLeft: intro.left,
+      spaceAbove: start - intro.bottom,
+      spaceBelow: title.top - start,
+      border: getComputedStyle(bio.querySelector("dt")).borderTopWidth,
+      stacked: matchMedia("(max-width: 760px)").matches,
+    };
+  });
+  assert.equal(metrics.height, 1);
+  assert.notEqual(metrics.background, "rgba(0, 0, 0, 0)");
+  assert.ok(Math.abs(metrics.left - metrics.titleLeft) < 1);
+  assert.ok(Math.abs(metrics.right - metrics.introLeft) < 1);
+  assert.ok(metrics.spaceAbove >= 20);
+  assert.ok(metrics.spaceBelow >= 20 && metrics.spaceBelow <= 41);
+  assert.equal(metrics.border, metrics.stacked ? "1px" : "0px");
+}
+
 // Exercise long and short titles, including at the width where text used
 // to start behind the viewer's feet. Buttons are repeated around the wall.
 async function projectPass() {
@@ -322,6 +489,7 @@ async function projectPass() {
     [1440, 860],
   ]) {
     await page.setViewportSize({ width, height });
+    if (width === 390 || width === 1440) await checkWallKeyboard(page, width);
     const titles = await page.locator("#work").evaluate((section) => {
       const panels = [...section.querySelectorAll(".panel")];
       const unique = new Map(
@@ -365,7 +533,7 @@ async function projectPass() {
       section.scrollIntoView({ block: "end", behavior: "instant" });
       return unique.size;
     });
-    assert.ok(titles > 1);
+    assert.equal(titles, projects.length);
     await page.screenshot({ path: output + "/work" + width + ".jpg" });
     await page.locator(".resume-wall").click();
     console.log(width, titles, "projects checked");
@@ -463,6 +631,7 @@ async function layoutPass() {
     await checkAlbumLayout(page, width);
     await capture("#info", "intro");
     await checkInfoLayout(page);
+    await checkDivider(page.locator("#info"));
     await capture(".bio", "bio");
     await capture(".credentials", "closing");
     const panels = page.locator(".records details");
@@ -504,6 +673,7 @@ async function layoutPass() {
 try {
   await openingPass();
   await slowOpeningPass();
+  await movingWallPass();
   await projectPass();
   await entryAndStoryPass();
   await albumPass();

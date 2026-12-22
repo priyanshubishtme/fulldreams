@@ -9,7 +9,7 @@ import {
 export function setupWork(section) {
   const room = section.querySelector(".room");
   const wall = section.querySelector(".wall");
-  const { screens, arc } = makeScreens(wall);
+  const { screens, arc, adjacent } = makeScreens(wall);
   const rotation = section.querySelector(".rotation");
   const resume = section.querySelector(".resume-wall");
   const copy = section.querySelector(".description");
@@ -113,6 +113,13 @@ export function setupWork(section) {
         { duration: 250, easing: "cubic-bezier(.2,.7,.25,1)" },
       );
     }
+    // Rapid key repeats can overtake the camera. Bring an offscreen
+    // destination into view before the browser transfers focus.
+    if (screen && (motion.matches || screen.button.hidden)) {
+      progress = 1;
+      angle = screen.angle;
+      offset = screen.row;
+    }
     render();
     play();
   }
@@ -164,18 +171,14 @@ export function setupWork(section) {
       rotation.focus({ preventScroll: true });
       return;
     }
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 3, ArrowUp: -3 }[
-      event.key
-    ];
-    if (!step) return;
-    event.preventDefault();
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const current = selected ?? screens.find((s) => s.button.tabIndex === 0);
+    if (!current) return;
+    const location = adjacent(current, event.key);
+    if (!location) return;
+    event.preventDefault();
     const next = screens.find(
-      (s) =>
-        s.row === 0 &&
-        s.col ===
-          (current.col + current.row * 3 + step + screens.length / 3) %
-            (screens.length / 3),
+      (s) => s.col === location.col && s.row === location.row,
     );
     show(next);
     next.button.focus({ preventScroll: true });

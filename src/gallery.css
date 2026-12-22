@@ -35,7 +35,7 @@
   z-index: 3;
 }
 .room {
-  --radius: min(78vw, 140svh);
+  --panel-width: min(24.7vw, 44.35svh);
   position: relative;
   touch-action: pan-y;
   cursor: grab;
@@ -45,6 +45,7 @@
   cursor: grabbing;
 }
 .wall {
+  --radius: calc(var(--panel-width) / var(--panel-ratio));
   position: absolute;
   inset: 0;
   perspective: calc(var(--radius) * 1.04);
@@ -56,7 +57,7 @@
   position: absolute;
   left: 50%;
   top: 41%;
-  width: calc(var(--radius) * 0.31677);
+  width: var(--panel-width);
   height: 27%;
   border: 3px solid #020e15;
   background: #021016;
@@ -179,7 +180,7 @@
 }
 @media (max-width: 900px) {
   .room {
-    --radius: 104vw;
+    --panel-width: 33vw;
   }
 }
 @media (max-width: 650px) {
@@ -195,7 +196,7 @@
     display: none;
   }
   .room {
-    --radius: 143vw;
+    --panel-width: 45.3vw;
   }
   .panel {
     border-width: 2px;

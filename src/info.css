@@ -55,10 +55,20 @@ footer h3,
   height: 18px;
 }
 .bio {
-  padding: clamp(32px, 4vw, 64px) var(--edge) 6svh;
+  --section-gap: clamp(22px, 2.35vw, 40px);
+  position: relative;
+  padding: calc(2 * var(--section-gap)) var(--edge) 6svh;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(32px, 5vw, 84px);
+}
+.bio::before {
+  content: "";
+  position: absolute;
+  top: var(--section-gap);
+  inset-inline: var(--edge);
+  height: 1px;
+  background: #87aabd85;
 }
 .bio h3 {
   margin-top: 0;
@@ -81,6 +91,14 @@ footer h3,
 .bio dd {
   border-top: 1px solid #7092a6;
   padding: 20px 0;
+}
+@media (min-width: 761px) {
+  /* The shared rule takes the place of the first résumé row's border. */
+  .bio dt:first-of-type,
+  .bio dd:first-of-type {
+    border-top: 0;
+    padding-top: 4px;
+  }
 }
 .bio dt {
   font-size: 13px;
@@ -178,7 +196,7 @@ footer a:hover {
   }
   .bio {
     grid-template-columns: 1fr;
-    padding-block: 32px 4svh;
+    padding-bottom: 4svh;
   }
   .bio dl {
     grid-template-columns: 31% 1fr;

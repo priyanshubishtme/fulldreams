@@ -1,14 +1,69 @@
 export const projects = [
   {
+    title: "GitFaces",
+    repo: "git-faces",
+    category: "Developer tools",
+    image: "gitfaces",
+    alt: "GitFaces template picker with a live GitHub profile preview",
+    caption: "README template editor",
+    description:
+      "I built GitFaces to turn a public GitHub profile into a README or a portfolio site. Pick a design, edit the sections and export it with live profile graphics.",
+    stack: ["Next.js", "React", "SVG"],
+  },
+  {
+    title: "Warmline",
+    repo: "warmline",
+    category: "Campus sharing",
+    image: "warmline",
+    alt: "Warmline campus board with a winter village illustration",
+    caption: "Winter essentials board",
+    description:
+      "Students can offer a spare jacket or ask for a blanket. Warmline explains why a nearby offer matches and opens a chat so both students can arrange the handover.",
+    stack: ["Node.js", "AWS Lambda", "DynamoDB"],
+  },
+  {
+    title: "Typo",
+    repo: "typo",
+    category: "Typing practice",
+    image: "typo",
+    alt: "Radio console and a cat looking out into space in The Last Signal",
+    caption: "The Last Signal",
+    description:
+      "A stranded astronaut is trying to reach an old radio at Kestrel Station. In this typing adventure, each correct keystroke helps bring her signal back.",
+    stack: ["TypeScript", "Three.js", "Vite"],
+  },
+  {
+    title: "Inkback",
+    repo: "inkback",
+    category: "Handwriting practice",
+    image: "inkback",
+    alt: "Inkback’s welcome page with a fountain pen and a handwritten note",
+    caption: "Writing practice home",
+    description:
+      "I wanted to make handwriting practice easier to pick up again. Inkback guides a session on paper, offers printable workbooks and keeps progress in the browser.",
+    stack: ["HTML", "CSS", "JavaScript"],
+  },
+  {
+    title: "Skillbound",
+    repo: "skillbound",
+    category: "Find skills",
+    image: "skillbound",
+    alt: "Skillbound’s illustrated library for finding AI agent skills",
+    caption: "Skill discovery and library",
+    description:
+      "Describe what you want an AI agent to do or search the library by keyword. Skillbound helps you find, inspect and build reusable skills from approved sources.",
+    stack: ["Next.js", "Three.js", "PostgreSQL"],
+  },
+  {
     title: "Arena Self-Driving",
     repo: "arena-self-driving",
-    category: "Machine learning",
-    image: "night",
-    alt: "Night driving artwork from the simulator",
-    caption: "Simulator artwork",
+    category: "Reinforcement learning",
+    image: "express",
+    alt: "Arena’s Express route with a car navigating traffic at night",
+    caption: "Express route illustration",
     description:
-      "I recorded my own driving to give two learning agents the same starting point. The simulator lets me compare DQN and SARSA as they learn to change lanes and avoid traffic.",
-    stack: ["Python", "Gymnasium", "FastAPI"],
+      "Drive a route yourself or watch a SARSA agent navigate traffic. Our dashboard lets students compare training runs and inspect the values behind the agent’s decisions.",
+    stack: ["Python", "Pygame", "SARSA"],
   },
   {
     title: "AshaPure",

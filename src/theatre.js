@@ -1,3 +1,4 @@
+import { wallLayout } from "./wall-layout.js";
 import { projects } from "./projects.js";
 
 // The camera sits inside the cylinder. Each physical screen stays attached
@@ -7,13 +8,14 @@ export function relativeAngle(angle) {
 }
 
 export function makeScreens(wall) {
-  const count = projects.length * 2;
-  const arc = 360 / count;
+  const { columns, arc, widthRatio, projectIndex, adjacent } = wallLayout(
+    projects.length,
+  );
+  wall.style.setProperty("--panel-ratio", String(widthRatio));
   const screens = [];
-  for (let col = 0; col < count; col++) {
+  for (let col = 0; col < columns; col++) {
     for (const row of [-1, 0, 1]) {
-      const project =
-        projects[(col + projects.length + row * 3) % projects.length];
+      const project = projects[projectIndex(col, row)];
       const button = document.createElement("button");
       const image = document.createElement("img");
       const label = document.createElement("span");
@@ -32,7 +34,7 @@ export function makeScreens(wall) {
       screens.push({ button, project, row, col, angle: col * arc });
     }
   }
-  return { screens, arc };
+  return { screens, arc, adjacent };
 }
 
 export function positionScreens(screens, angle, selected, offset) {
@@ -43,6 +45,7 @@ export function positionScreens(screens, angle, selected, offset) {
     const button = screen.button;
     const visible = Math.abs(delta) < 63;
     button.hidden = !visible;
+    button.tabIndex = -1;
     if (!visible) continue;
     const focused = screen === selected;
     let row = screen.row - offset;
@@ -60,7 +63,6 @@ export function positionScreens(screens, angle, selected, offset) {
       row * 100 +
       "%)";
     button.style.zIndex = focused ? "4" : "1";
-    button.tabIndex = -1;
   }
   if (target) target.tabIndex = 0;
 }

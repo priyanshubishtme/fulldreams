@@ -74,7 +74,29 @@ in reverse on the way back. Temporary page copies are inert during the turn.
 Rapid inputs update the pending destination, and resizing settles the active
 turn. With reduced motion the page changes immediately.
 
+### Project wall
+
+The first project starts in the middle of the wall. The rows above and
+below start five entries away, so each project appears once in the five
+central columns. Every row loops through the full list. Drag sideways or
+use the arrow keys to move between screens. Press Escape to return to the
+wall, or select the active project again.
+
+When adding a project, use the repository slug exactly as it appears on
+GitHub. Give each entry its own title, short description and technology
+list. The image field is the filename without the WebP extension. Check
+that the important part of the image stays above the title gradient on
+both narrow and wide screens.
+
+The geometry in `src/wall-layout.js` sets the angle and radius from the
+catalogue size. Adjust panel width in `src/gallery.css` to change the
+visual scale. Keep the angle and width ratio together so adjacent screens
+meet when the catalogue grows.
+
 ### Photo wall and bio
+
+The line between the introduction and “What I do” shares the text gutters.
+The first résumé row keeps its own top border only in the stacked layout.
 
 The wall shows all twelve moments, including the two film links. Thumbnails
 are cropped only in the grid. The viewer fits the original photo or video.
@@ -133,9 +155,14 @@ The opening check samples the rendered frame at 0 and 1400 ms. Those images
 should match exactly. At 2000 ms the cloud should be visible. A second check
 delays the image decode and exercises Skip followed immediately by Replay.
 
-The browser pass checks all ten project descriptions at seven widths from
+The browser pass checks all fifteen project descriptions at seven widths from
 320 to 1440 pixels. It measures clearance below the figure and checks for
-overflow. It also exercises the splash, section links, rapid page turns,
+overflow. At phone and desktop widths it follows the keyboard selection
+around the wall, decodes each preview and checks the GitHub destination.
+It also tests fast arrow presses with motion enabled and measures the
+divider alignment at the same widths as the bio screenshots.
+
+The rest of the browser pass exercises the splash, section links, rapid page turns,
 reduced motion, photo swipes, video cleanup and keyboard disclosure controls.
 
 Review the resulting images in `test-results/`. Set the PREVIEW_DIR environment
@@ -158,7 +185,12 @@ For a manual pass, test all five navigation links, dragging and selecting screen
 
 - Background, experience and timeline come from [Priyanshu’s earlier portfolio content](https://github.com/priyanshubishtme/new-portfoliio-site/tree/main/src/content).
 - The [GitHub profile](https://github.com/priyanshubishtme) lists the projects and technical stacks.
-- Driving artwork comes from [Arena Self-Driving](https://github.com/priyanshubishtme/arena-self-driving/tree/main/frontend).
+- [GitFaces](https://github.com/priyanshubishtme/git-faces) supplies the template picker from `public/guides/design.webp`.
+- [Warmline](https://github.com/priyanshubishtme/warmline) supplies the winter board from `docs/board-light.jpg`.
+- [Typo](https://github.com/priyanshubishtme/typo) supplies the radio cabin from `public/cabin.png`.
+- The handwriting preview is a capture of the [Inkback home page](https://priyanshubishtme.github.io/inkback/).
+- The Find Skills preview comes from `docs/screens/welcome.jpg` in [Skillbound](https://github.com/priyanshubishtme/skillbound).
+- The Express route comes from `frontend/express.jpg` in [Arena Self-Driving](https://github.com/priyanshubishtme/arena-self-driving).
 - Storefront and dashboard previews come from [AshaPure](https://github.com/priyanshubishtme/ashapur_customer/tree/main/docs/screenshots).
 - The board layout and simulation come from [ZenAlert](https://github.com/priyanshubishtme/zen-alert/tree/main/pcb).
 - The analytics design is credited to Rohit Singh Rawat in [LinkPulse](https://github.com/priyanshubishtme/pulse).

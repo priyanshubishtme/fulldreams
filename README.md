@@ -1,6 +1,6 @@
 # Full Dreams
 
-Priyanshu Bisht’s personal portfolio. The opening film, cover, rotating project wall, illustrated book, campus photo album and studio share one scrolling page. The site uses native ES modules and the Web Animations API. No build step, tracking scripts or API keys are required.
+Priyanshu Bisht’s personal portfolio. The opening film, cover, rotating project wall, illustrated book, campus photo album and bio share one scrolling page. The site uses native ES modules and the Web Animations API. No build step, tracking scripts or API keys are required.
 
 ## Run locally
 
@@ -14,7 +14,8 @@ Open [the preview](http://127.0.0.1:4173/). For hosting, publish index.html and 
 
 ## How the opening works
 
-The opening lasts 9.22 seconds on its animation clock. The first frame is the
+The title stays still for 1.5 seconds after the campus image is ready.
+Skip and Escape also work during image loading. The opening lasts 9.22 seconds on its animation clock. The first frame is the
 campus in Uttarakhand. A cloud crosses the scene and the view moves into the
 studio, where the audience and award clips play inside the window. The frame
 then moves past the viewer to reveal the portfolio. The camera and the film
@@ -22,11 +23,18 @@ share a clock, so the controls disappear before the header becomes visible.
 
 | Time in the intro | What happens | Where to edit |
 | --- | --- | --- |
-| 0–1.84 s | Campus, title and leaves | index.html, src/film.css |
-| 1.84–2.83 s | Cloud transition and studio reveal | src/timeline.js, src/cinema.js |
+| 0–1.50 s | Still campus and name | index.html, src/film.css |
+| 1.50–2.83 s | Cloud transition and studio reveal | src/timeline.js, src/cinema.js |
 | 2.83–6.31 s | Speaker and audience | assets/events/innovista.mp4 |
 | 6.12–9.14 s | Award presentation | assets/events/presentation.mp4 |
 | 8.38–9.22 s | Camera moves through the frame | src/cinema.js, src/cinema.css |
+
+The initial still is part of the cut. Its duration is controlled by
+`stillDuration` in `src/timeline.js`. The progress bar starts when the still
+ends. The first image is preloaded, and `src/opening.js` allows the browser
+to paint it before starting the playback clock. If decoding stalls, the
+timer releases the wait after 1.2 seconds. Cancelling the wait also cancels
+its pending paint callback so an old replay cannot start over a new one.
 
 The overlaps are intentional. Source offsets in the timeline are milliseconds
 relative to the bundled clips. The gallery plays those clips independently.
@@ -51,7 +59,7 @@ together. Inspect both portrait and landscape frames with the speaker visible.
 - Keep the opening title on fresh loads, reloads and direct links. Start the film when the tab is visible. Preserve the destination after dismissal.
 - Regular scrolling follows the page. Long section jumps use a short dissolve in browsers with View Transitions support. Leave native anchor navigation available for reduced motion and other browsers.
 - Keep the 3D page turn below 500 ms and the single-page transition below 300 ms. The paper model in `src/page-turn.js` uses equal-width segments so the sheet can bend without changing length.
-- Use the shared closing colors in `src/horizon.css` for the studio, credentials and footer. Check the lightest part of each blue gradient before changing the text colors.
+- Use the shared closing colors in `src/horizon.css` for the bio, credentials and footer. Check the lightest part of each blue gradient before changing the text colors.
 
 ### Selected work and the book
 
@@ -66,9 +74,28 @@ in reverse on the way back. Temporary page copies are inert during the turn.
 Rapid inputs update the pending destination, and resizing settles the active
 turn. With reduced motion the page changes immediately.
 
-### Behind the screen
+### Photo wall and bio
 
-Keep the introduction over the dark side of the desk illustration. On small screens the text sits below the image. The short bio and résumé link follow it, with project details in the work section.
+The wall shows all twelve moments, including the two film links. Thumbnails
+are cropped only in the grid. The viewer fits the original photo or video.
+Use the album entries in `src/album.js` to edit the order, captions and alt text.
+Keep the grid and its breakpoints in `src/memories.css`. The book uses a separate
+stylesheet for its prints.
+
+| Viewport width | Prints per row | Rows for the current album |
+| --- | ---: | ---: |
+| Up to 500 px | 2 | 6 |
+| 501–760 px | 3 | 4 |
+| 761–1150 px | 4 | 3 |
+| Above 1150 px | 6 | 2 |
+
+Film thumbnails have a play icon. Keep “Play film” in the accessible label
+so the action is clear when browsing with a screen reader. The visible
+caption omits those words to keep adjacent photo edges aligned.
+
+The Info link goes straight to the short personal introduction, followed by
+What I do, the résumé link, certificates, awards and contact details. The
+`#background` anchor still points directly to the work and education summary.
 
 ### Certificates and awards
 
@@ -102,6 +129,10 @@ to use an installed copy of Edge instead.
 node verify-portfolio.mjs http://127.0.0.1:4173/
 ```
 
+The opening check samples the rendered frame at 0 and 1400 ms. Those images
+should match exactly. At 2000 ms the cloud should be visible. A second check
+delays the image decode and exercises Skip followed immediately by Replay.
+
 The browser pass checks all ten project descriptions at seven widths from
 320 to 1440 pixels. It measures clearance below the figure and checks for
 overflow. It also exercises the splash, section links, rapid page turns,
@@ -132,7 +163,7 @@ For a manual pass, test all five navigation links, dragging and selecting screen
 - The board layout and simulation come from [ZenAlert](https://github.com/priyanshubishtme/zen-alert/tree/main/pcb).
 - The analytics design is credited to Rohit Singh Rawat in [LinkPulse](https://github.com/priyanshubishtme/pulse).
 - The foothill town preview comes from [Little Universe](https://github.com/priyanshubishtme/cool-website/tree/main/tests/artifacts).
-- The cover is an AI illustration based on my photos. My original Prakuti portrait appears on the first page of the book. The opening campus painting is based on my Graphite photo. The illustrated studio window, desk scene, campus painting and back-facing figure use AI-generated artwork. The book landscapes are drawn in code.
+- The cover is an AI illustration based on my photos. My original Prakuti portrait appears on the first page of the book. The opening campus painting is based on my Graphite photo. The illustrated studio window, campus painting and back-facing figure use AI-generated artwork. The book landscapes are drawn in code.
 - Campus pictures come from my event folders. After Graphic Era, the speaker and audience appear from 00:28.60 to 00:32.08. The intro closes with the award handover from 00:24.02 to 00:25.51 at a slower speed. Both muted stage excerpts come from the Innovista Day 3 recap credited to Tech Geeks and Balaji Panorama.
 - Adjust the intro cut in `src/timeline.js`. Playback lives in `src/film.js` and album captions in `src/album.js`. The splash also runs on reloads and direct section URLs. Reduced motion uses a brief still title. The play icon on the cover replays it.
 - DM Sans and Caveat are self-hosted under the SIL Open Font License. License files are included in assets.

@@ -3,6 +3,7 @@
   z-index: 100;
 }
 .opening .arrival,
+.film.waiting .arrival,
 .film.still .arrival.current-shot {
   opacity: 1;
 }
@@ -11,8 +12,11 @@
 .opening .progress {
   visibility: hidden;
 }
-.film.still .leaves {
-  display: none;
+.film.waiting .progress {
+  visibility: hidden;
+}
+.arrival {
+  background: #09273c;
 }
 .film {
   background: transparent;
@@ -131,38 +135,6 @@
   bottom: 0;
   background: #f8d59b;
   transform-origin: left;
-}
-.leaves i {
-  position: absolute;
-  width: clamp(12px, 1.45vw, 24px);
-  aspect-ratio: 1;
-  background: linear-gradient(45deg, #aa430c, #ffbf27);
-  clip-path: polygon(
-    0 51%,
-    24% 45%,
-    11% 14%,
-    44% 32%,
-    57% 0,
-    68% 32%,
-    98% 28%,
-    78% 60%,
-    95% 68%,
-    55% 79%,
-    50% 100%,
-    44% 79%
-  );
-  animation: drift 6s linear infinite;
-}
-@keyframes drift {
-  from {
-    transform: translate3d(-16vw, -40vh, 0) rotate(0deg);
-  }
-  48% {
-    transform: translate3d(0, 7vh, 0) rotateY(145deg) rotate(160deg);
-  }
-  to {
-    transform: translate3d(22vw, 90vh, 0) rotateY(355deg) rotate(270deg);
-  }
 }
 .film.still .current-shot {
   opacity: 1;

@@ -1,5 +1,3 @@
-import { revealOnce } from "./controls.js";
-
 function enableCopy(element) {
   const address = element.querySelector("a");
   const button = element.querySelector("button");
@@ -23,6 +21,5 @@ function enableCopy(element) {
 }
 
 export function setupInfo() {
-  revealOnce(document.querySelector(".studio"));
   enableCopy(document.querySelector(".email"));
 }

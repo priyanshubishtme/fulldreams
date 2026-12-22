@@ -60,36 +60,19 @@ export function dissolve(index) {
   return frames;
 }
 
-export function titleFrames(index) {
-  const shot = shots[index];
-  const previous = shots[index - 1];
-  const next = shots[index + 1];
-  const enter = previous ? previous.start + previous.duration - shot.start : 0;
-  const leave =
-    index === 0
-      ? 1620
-      : next
-        ? next.start - shot.start
-        : shot.duration - exitDuration;
-  return [
-    {
-      opacity: 0,
-      transform: "translateY(8px)",
-      offset: (enter * 0.45) / shot.duration,
-    },
-    { opacity: 1, transform: "none", offset: (enter + 280) / shot.duration },
-    { opacity: 1, transform: "none", offset: leave / shot.duration },
-    { opacity: 0, transform: "none", offset: (leave + 220) / shot.duration },
-  ];
-}
+// The title and campus are visible before the clock starts. Fade the name
+// only as the cloud crosses the shot. Do not replay an entrance on hydration.
+export const stillDuration = 1500;
+export const titleFade = 280;
 
-// A cloud crosses the campus once, concealing the change of viewpoint.
-// The room is visible before either of the event videos begins.
 export function mistFrames() {
   return [
-    { offset: 0, opacity: 0.82, transform: "translate3d(0,8%,0)" },
-    { offset: 0.085, opacity: 0, transform: "translate3d(-14%,34%,0)" },
-    { offset: 0.164, opacity: 0, transform: "translate3d(-23%,30%,0)" },
+    { offset: 0, opacity: 0, transform: "translate3d(-23%,30%,0)" },
+    {
+      offset: stillDuration / runtime,
+      opacity: 0,
+      transform: "translate3d(-23%,30%,0)",
+    },
     { offset: 0.222, opacity: 0.99, transform: "translate3d(0,0,0)" },
     { offset: 0.286, opacity: 0, transform: "translate3d(16%,-27%,0)" },
     { offset: 1, opacity: 0, transform: "translate3d(16%,-27%,0)" },

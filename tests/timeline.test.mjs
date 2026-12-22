@@ -6,7 +6,8 @@ import {
   playbackWindow,
   dissolve,
   mistFrames,
-  titleFrames,
+  stillDuration,
+  titleFade,
   exitDuration,
 } from "../src/timeline.js";
 
@@ -104,20 +105,16 @@ test("the cloud crosses the campus once and clears before the speaker", () => {
   assert.ok(frames.at(-2).offset * runtime < shots[1].cue);
 });
 
-test("each caption gets a readable hold before the next cut", () => {
-  for (const [index, shot] of shots.entries()) {
-    const frames = titleFrames(index);
-    validTrack(frames);
-    const [start, visible, leaving, end] = frames;
-    assert.equal(start.opacity, 0);
-    assert.equal(end.opacity, 0);
-    assert.equal(visible.opacity, 1);
-    assert.equal(leaving.opacity, 1);
-    assert.ok(
-      (leaving.offset - visible.offset) * shot.duration > 1300,
-      shot.selector,
-    );
-  }
+test("the campus frame holds still until the first cloud", () => {
+  const frames = mistFrames();
+  assert.ok(stillDuration >= 1200);
+  assert.equal(frames[0].opacity, 0);
+  assert.equal(frames[1].opacity, 0);
+  assert.equal(frames[0].transform, frames[1].transform);
+  near(frames[1].offset * runtime, stillDuration);
+  assert.ok(stillDuration + titleFade < shots[1].start);
+  assert.equal(dissolve(0)[0].opacity, 1);
+  assert.ok(dissolve(0)[1].offset * shots[0].duration > stillDuration);
 });
 test("the handover remains visible until the cover starts to appear", () => {
   const last = shots.at(-1);

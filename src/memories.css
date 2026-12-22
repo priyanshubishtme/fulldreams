@@ -114,76 +114,115 @@ dialog h3 {
 .results small {
   margin-top: 4px;
 }
+
 #photos {
   background: linear-gradient(#e4d7ba, #fcf5e5 25%, #fbf1dd 78%, #f2e6cc);
   color: var(--ink);
-  padding: 10svh var(--edge) 16svh;
+  padding: clamp(32px, 5svh, 66px) var(--edge) clamp(36px, 6svh, 76px);
   overflow: clip;
+}
+.album-title,
+.prints {
+  max-width: 1520px;
+  margin-inline: auto;
 }
 .album-title {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 26px;
-  margin-bottom: 9svh;
+  gap: 24px;
+  margin-bottom: clamp(28px, 3vw, 54px);
 }
 .album-title .section-label {
   justify-content: start;
 }
 .album-title h2 {
   font:
-    normal clamp(43px, 6vw, 110px)/1 Georgia,
+    normal clamp(40px, 5vw, 84px)/1 Georgia,
     serif;
-  letter-spacing: -0.06em;
-  margin-top: 18px;
+  letter-spacing: -0.05em;
+  margin-top: 12px;
 }
 .album-title > p {
   max-width: 37ch;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .prints {
+  --columns: 6;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: center;
-  gap: 6vw 1.25vw;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(18px, 2vw, 32px) clamp(12px, 1.3vw, 22px);
 }
 .prints button {
-  width: 100%;
-  padding: 0.6vw;
-  background: #fffdf3;
-  transform: rotate(-3deg);
-  box-shadow: 0 12px 24px #3d221c33;
   position: relative;
+  width: 100%;
+  padding: clamp(5px, 0.5vw, 9px);
+  background: #fffdf3;
+  transform: rotate(-1.4deg);
+  box-shadow: 0 6px 14px #3d221c28;
 }
 .prints button:nth-child(even) {
-  transform: rotate(4deg) translateY(9%);
+  transform: rotate(1.6deg);
 }
 .prints button:nth-child(3n) {
-  transform: rotate(-6deg) translateY(-6%);
+  transform: rotate(-0.6deg);
 }
 .prints img {
   display: block;
   width: 100%;
-  aspect-ratio: 1.18;
-  object-fit: cover;
-}
-.prints button:nth-child(3n + 1) img {
-  aspect-ratio: 0.85;
-}
-.prints button:nth-child(5n) img {
-  aspect-ratio: 0.81;
-}
-.prints button:last-child img {
   aspect-ratio: 1.35;
+  object-fit: cover;
+  object-position: var(--focus, center);
 }
 .prints span {
   display: block;
   font:
-    600 clamp(15px, 1.6vw, 36px) Caveat,
+    600 clamp(16px, 1.32vw, 23px)/1.15 Caveat,
     cursive;
-  padding: 9px 0 4px;
+  padding: 7px 0 2px;
+  text-wrap: balance;
 }
-
+.prints .movie:after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #062539de
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath fill='%23fff4d4' d='M3 1 13 7 3 13Z'/%3E%3C/svg%3E")
+    center no-repeat;
+}
+@media (max-width: 1150px) {
+  .prints {
+    --columns: 4;
+  }
+}
+@media (max-width: 760px) {
+  .album-title {
+    display: block;
+    margin-bottom: 24px;
+  }
+  .album-title > p {
+    margin-top: 12px;
+    font-size: 15px;
+    max-width: 52ch;
+  }
+  .prints {
+    --columns: 3;
+  }
+}
+@media (max-width: 500px) {
+  .prints {
+    --columns: 2;
+    gap: 14px 12px;
+  }
+  .prints img {
+    aspect-ratio: 1.53;
+  }
+}
 /* Keep the photos in their own columns as they enter the viewport.
    A small lift replaces the opposing sideways sweeps. */
 .prints button:focus-visible {
@@ -360,23 +399,6 @@ dialog h3 {
   .spread:has(.keepsake) .folio {
     right: auto;
     left: 6%;
-  }
-  .album-title {
-    display: block;
-    margin-bottom: 45px;
-  }
-  .album-title > p {
-    margin-top: 24px;
-  }
-  .prints {
-    grid-template-columns: 1fr 1fr;
-    gap: 38px 16px;
-  }
-  .prints button {
-    padding: 5px;
-  }
-  #photos {
-    padding-block: 7svh 11svh;
   }
 }
 @media (min-width: 761px) and (max-width: 835px) {

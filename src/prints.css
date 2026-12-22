@@ -110,9 +110,6 @@
   object-fit: cover;
   border: 2px solid white;
 }
-#info .intro p:not(.category) {
-  max-width: 34ch;
-}
 footer h3 a {
   display: inline-flex;
   align-items: center;
@@ -195,21 +192,6 @@ footer h3 a:hover svg {
   }
   .print-viewer figcaption {
     font-size: 22px;
-  }
-}
-@media (min-width: 761px) {
-  .prints {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5vw 2.7vw;
-  }
-  .prints button:nth-child(5n) img {
-    aspect-ratio: 1.18;
-  }
-  .prints button:nth-child(4n + 1) img {
-    aspect-ratio: 1.05;
-  }
-  .prints button:nth-child(4n + 2) img {
-    aspect-ratio: 0.94;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

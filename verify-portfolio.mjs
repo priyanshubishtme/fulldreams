@@ -28,6 +28,72 @@ async function openPage(reducedMotion) {
   return page;
 }
 
+// Compare real rendered pixels rather than just checking CSS durations.
+// Pause the clock at deterministic offsets so slow test machines cannot
+// accidentally sample the cloud transition during the static interval.
+async function openingPass() {
+  const page = await openPage("no-preference");
+  const film = page.locator(".film");
+  await page.waitForSelector(".film[open]:not(.waiting)");
+  const sample = async (time) => {
+    await film.evaluate((dialog, ms) => {
+      const tracks = dialog.getAnimations({ subtree: true });
+      for (const track of tracks) {
+        track.pause();
+        track.currentTime = ms;
+      }
+    }, time);
+    return page.screenshot();
+  };
+  const first = await sample(0);
+  const held = await sample(1400);
+  assert.ok(first.equals(held), "The first frame moved during loading");
+  const cloud = await sample(2000);
+  assert.ok(!cloud.equals(first), "The cloud transition did not start");
+  await page.keyboard.press("Escape");
+  await film.waitFor({ state: "hidden" });
+  await page.close();
+  console.log("Opening frame and cloud transition passed");
+}
+
+// Stall only the campus decode. Leave fonts, other photos and the
+// browser's actual network stack alone so replay remains representative.
+async function slowOpeningPass() {
+  const page = await browser.newPage();
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      if (!this.closest(".arrival") || window.releaseCampus) {
+        return decode.call(this);
+      }
+      return new Promise((resolve) => (window.releaseCampus = resolve));
+    };
+  });
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  const film = page.locator(".film");
+  await page.waitForFunction(() => typeof window.releaseCampus === "function");
+  assert.ok(await film.locator(".titles").first().isVisible());
+  assert.equal(
+    await film.evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  );
+  await film.locator(".skip").click();
+  await page.evaluate(() => window.releaseCampus());
+  await film.waitFor({ state: "hidden" });
+  assert.ok(
+    await film
+      .locator("video")
+      .evaluateAll((clips) => clips.every((v) => v.paused)),
+  );
+  await page.locator(".replay").click();
+  await page.waitForSelector(".film[open]:not(.waiting)");
+  await page.keyboard.press("Escape");
+  await film.waitFor({ state: "hidden" });
+  await page.close();
+  console.log("Skip during loading and immediate replay passed");
+}
+
 async function filmPass() {
   const page = await openPage("no-preference");
   const film = page.locator(".film");
@@ -219,7 +285,7 @@ async function entryAndStoryPass() {
   await page.setViewportSize({ width: 390, height: 844 });
   await next.click();
   await book.locator(".spread[inert]").waitFor({ state: "detached" });
-  assert.equal(await book.locator(".paper-cast").count(),0);
+  assert.equal(await book.locator(".paper-cast").count(), 0);
   assert.equal(await folio.textContent(), "05");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await previous.click();
@@ -307,6 +373,69 @@ async function projectPass() {
   await page.close();
 }
 
+async function checkAlbumLayout(page, width) {
+  const album = page.locator("#photos .prints");
+  const items = album.locator("button");
+  const geometry = await items.evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const photo = button.querySelector("img");
+      const box = button.getBoundingClientRect();
+      return {
+        name: button.getAttribute("aria-label"),
+        left: box.left,
+        top: box.top,
+        right: box.right,
+        bottom: box.bottom,
+        text: button.textContent,
+        source: photo.getAttribute("src"),
+        alt: photo.alt,
+      };
+    }),
+  );
+  assert.equal(geometry.length, 12);
+  assert.equal(new Set(geometry.map((item) => item.source)).size, 12);
+  assert.equal(await album.locator("button.movie").count(), 2);
+  const columns = width <= 500 ? 2 : width <= 760 ? 3 : width <= 1150 ? 4 : 6;
+  for (const [i, box] of geometry.entries()) {
+    assert.ok(box.name && box.text && box.alt);
+    assert.ok(
+      box.left >= 0 && box.right <= width,
+      box.name + " exceeds viewport",
+    );
+    if (i >= columns) {
+      const above = geometry[i - columns];
+      assert.ok(box.top > above.bottom, box.name + " overlaps " + above.name);
+    }
+    if (i % columns !== 0) {
+      const left = geometry[i - 1];
+      assert.ok(box.left > left.right, box.name + " overlaps " + left.name);
+    }
+  }
+  const rect = await album.boundingBox();
+  const rowHeight = rect.height / (geometry.length / columns);
+  assert.ok(
+    rowHeight < rect.width / columns + 40,
+    "Album rows exceed thumbnail size",
+  );
+}
+
+async function checkInfoLayout(page) {
+  const section = page.locator("#info");
+  const titles = await section.locator("h2,h3").allTextContents();
+  assert.deepEqual(
+    titles.map((t) => t.trim()),
+    ["I’m Priyanshu.", "What I do", "Beyond the classroom", "Let’s talk"],
+  );
+  assert.equal(await section.locator(".studio,.backdrop").count(), 0);
+  const intro = await section.locator(".intro").boundingBox();
+  const bio = await section.locator(".bio").boundingBox();
+  assert.ok(intro.height < 280, "The introduction should fit above the bio");
+  assert.ok(Math.abs(intro.y + intro.height - bio.y) < 1);
+  assert.equal(await section.locator("a[download]").count(), 1);
+  assert.equal(await section.locator("#certificates, #awards").count(), 2);
+  assert.ok(await section.locator("footer .email a").isVisible());
+}
+
 async function layoutPass() {
   const page = await openPage("reduce");
   const film = page.locator(".film");
@@ -330,9 +459,10 @@ async function layoutPass() {
       );
       await page.screenshot({ path: output + "/" + name + width + ".jpg" });
     }
-    await page.locator(".studio").scrollIntoViewIfNeeded();
-    await page.locator(".backdrop").evaluate((image) => image.decode());
-    await capture(".studio", "desk");
+    await capture("#photos", "wall");
+    await checkAlbumLayout(page, width);
+    await capture("#info", "intro");
+    await checkInfoLayout(page);
     await capture(".bio", "bio");
     await capture(".credentials", "closing");
     const panels = page.locator(".records details");
@@ -372,6 +502,8 @@ async function layoutPass() {
 }
 
 try {
+  await openingPass();
+  await slowOpeningPass();
   await projectPass();
   await entryAndStoryPass();
   await albumPass();

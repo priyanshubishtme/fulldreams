@@ -1,3 +1,4 @@
+import { prepareOpening } from "./opening.js";
 import { directCamera } from "./cinema.js";
 import {
   shots,
@@ -5,20 +6,11 @@ import {
   playbackWindow,
   dissolve,
   mistFrames,
-  titleFrames,
+  stillDuration,
+  titleFade,
   exitDuration,
 } from "./timeline.js";
 
-function addLeaves(container) {
-  for (let i = 0; i < 16; i++) {
-    const leaf = document.createElement("i");
-    leaf.style.left = ((i * 37) % 100) + "%";
-    leaf.style.top = ((i * 19) % 85) - 22 + "%";
-    leaf.style.animationDelay = -i * 0.24 + "s";
-    leaf.style.animationDuration = 3 + (i % 5) * 0.37 + "s";
-    container.append(leaf);
-  }
-}
 export function setupFilm() {
   const film = document.querySelector(".film");
   const replay = document.querySelector(".replay");
@@ -33,7 +25,8 @@ export function setupFilm() {
   const reduce = matchMedia("(prefers-reduced-motion:reduce)");
   const timers = new Set();
   let generation = 0;
-  let built = false;
+  const campus = film.querySelector(".arrival img");
+  let preparation;
   const tracks = [];
 
   function animate(
@@ -54,16 +47,21 @@ export function setupFilm() {
     return track;
   }
 
-  function run(initial = false) {
+  async function run(initial = false) {
     if (film.open) return;
-    if (!built && !reduce.matches) {
-      addLeaves(film.querySelector(".leaves"));
-      built = true;
-    }
+    film.classList.add("waiting");
+    film.classList.remove("still");
     film.showModal();
     document.documentElement.classList.remove("opening");
     skip.focus({ preventScroll: true });
     const playId = ++generation;
+    // Start the timer after the campus is decoded and has a chance to paint.
+    // A late callback from an earlier replay must never restart the film.
+    preparation = new AbortController();
+    const ready = await prepareOpening(campus, preparation.signal);
+    if (!ready || playId !== generation || !film.open) return;
+    preparation = undefined;
+    film.classList.remove("waiting");
     if (initial && reduce.matches) {
       film.classList.add("still");
       film.querySelector(".arrival").classList.add("current-shot");
@@ -97,25 +95,16 @@ export function setupFilm() {
       showClip(0);
       return;
     }
-    film.classList.remove("still");
     directCamera(animate);
     for (const [index, { selector, start, duration }] of shots.entries()) {
       animate(selector, dissolve(index), duration, start, "linear");
-      if (index === 0)
-        animate(
-          selector + " .titles",
-          [...titleFrames(index), { opacity: 0, transform: "none", offset: 1 }],
-          duration,
-          start,
-          "linear",
-        );
     }
     animate(
-      ".arrival img",
-      [{ transform: "scale(1)" }, { transform: "scale(1.17)" }],
-      shots[0].duration,
-      0,
-      "linear",
+      ".arrival .titles",
+      [{ opacity: 1 }, { opacity: 0 }],
+      titleFade,
+      stillDuration,
+      "ease-in",
     );
 
     // Both video cues run on the same clock as the image transitions.
@@ -134,8 +123,8 @@ export function setupFilm() {
     animate(
       ".progress",
       [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-      runtime,
-      0,
+      runtime - stillDuration,
+      stillDuration,
       "linear",
     );
     const fade = animate(
@@ -152,6 +141,8 @@ export function setupFilm() {
 
   function close() {
     if (!film.open) return;
+    preparation?.abort();
+    film.classList.remove("waiting");
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
     generation++;

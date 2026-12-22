@@ -47,7 +47,7 @@ export function directCamera(animate) {
   animate(
     ".camera",
     [
-      zoom(0, 1),
+      zoom(0, portrait ? 0.86 : 1),
       zoom(1840, portrait ? 0.86 : 1, "cubic-bezier(.2,.5,.22,1)"),
       zoom(cut + 1150, fit * 0.94),
       zoom(push, fit, "cubic-bezier(.56,.02,.85,.5)"),

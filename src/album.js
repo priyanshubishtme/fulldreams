@@ -109,7 +109,8 @@ export function setupAlbum() {
     photo.src = "assets/events/" + name + ".webp";
     photo.alt = alt;
     photo.loading = "lazy";
-    label.textContent = title;
+    if (title.endsWith(" · Play film")) button.classList.add("movie");
+    label.textContent = title.replace(" · Play film", "");
     button.append(photo, label);
     button.setAttribute("aria-label", title + " · " + where);
     button.setAttribute("aria-haspopup", "dialog");

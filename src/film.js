@@ -27,6 +27,7 @@ export function setupFilm() {
   let generation = 0;
   const campus = film.querySelector(".arrival img");
   let preparation;
+  let stopFollowing;
   const tracks = [];
 
   function animate(
@@ -60,7 +61,6 @@ export function setupFilm() {
     preparation = new AbortController();
     const ready = await prepareOpening(campus, preparation.signal);
     if (!ready || playId !== generation || !film.open) return;
-    preparation = undefined;
     film.classList.remove("waiting");
     if (initial && reduce.matches) {
       film.classList.add("still");
@@ -70,7 +70,18 @@ export function setupFilm() {
     }
     for (const { video, offset, rate } of clips) {
       video.preload = "auto";
-      if (!video.readyState) video.load();
+      // Some browsers reset an early seek when the decoder opens the clip.
+      // Reapply the cue once metadata is available, unless Skip cancelled it.
+      if (!video.readyState) {
+        video.addEventListener(
+          "loadedmetadata",
+          () => {
+            if (video.currentTime < offset) video.currentTime = offset;
+          },
+          { once: true, signal: preparation.signal },
+        );
+        video.load();
+      }
       video.currentTime = offset;
       video.playbackRate = rate;
     }
@@ -95,7 +106,7 @@ export function setupFilm() {
       showClip(0);
       return;
     }
-    directCamera(animate);
+    stopFollowing = directCamera(animate);
     for (const [index, { selector, start, duration }] of shots.entries()) {
       animate(selector, dissolve(index), duration, start, "linear");
     }
@@ -142,6 +153,8 @@ export function setupFilm() {
   function close() {
     if (!film.open) return;
     preparation?.abort();
+    stopFollowing?.();
+    stopFollowing = undefined;
     film.classList.remove("waiting");
     for (const timer of timers) clearTimeout(timer);
     timers.clear();

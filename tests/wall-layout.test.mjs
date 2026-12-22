@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { wallLayout } from "../src/wall-layout.js";
+import {
+  wallLayout,
+  rows,
+  restingOffset,
+  rowDistance,
+} from "../src/wall-layout.js";
 import { projects } from "../src/projects.js";
 import { positionScreens, relativeAngle } from "../src/theatre.js";
 
-const rows = [-1, 0, 1];
 const layout = wallLayout(projects.length);
 
 function buildScreens(geometry) {
@@ -68,7 +72,7 @@ test("each row traverses the catalogue in order through the seam", () => {
   }
 });
 
-test("five adjacent columns show all fifteen projects without repetition", () => {
+test("five adjacent columns include the full catalogue", () => {
   const { projectIndex } = wallLayout(15);
   for (let center = 0; center < 15; center++) {
     const visible = new Set();
@@ -100,7 +104,7 @@ test("a keyboard step and its inverse restore every physical screen", () => {
 
 test("horizontal and vertical navigation wrap independently", () => {
   const start = { col: 0, row: -1 };
-  assert.deepEqual(layout.adjacent(start, "ArrowUp"), { col: 0, row: 1 });
+  assert.deepEqual(layout.adjacent(start, "ArrowUp"), { col: 0, row: 2 });
   assert.deepEqual(layout.adjacent(start, "ArrowLeft"), {
     col: layout.columns - 1,
     row: -1,
@@ -143,7 +147,9 @@ test("each selected screen moves to the middle row and above its neighbors", () 
     const positions = new Set();
     for (const screen of column) {
       const { transform, zIndex } = screen.button.style;
-      const match = transform.match(/translateY\((-?\d+)%\)/);
+      const match = transform.match(
+        /translateY\(calc\((-?\d+) \* var\(--row-height\)\)\)/,
+      );
       assert.ok(match);
       positions.add(Number(match[1]));
       if (screen === selected) {
@@ -153,7 +159,7 @@ test("each selected screen moves to the middle row and above its neighbors", () 
         assert.equal(zIndex, "1");
       }
     }
-    assert.deepEqual(positions, new Set([-100, 0, 100]));
+    assert.deepEqual(positions, new Set([-2, -1, 0, 1]));
   }
 });
 
@@ -161,4 +167,50 @@ test("moving between the last and first columns takes the shorter arc", () => {
   const last = (layout.columns - 1) * layout.arc;
   assert.ok(Math.abs(relativeAngle(-last) - layout.arc) < 1e-8);
   assert.ok(Math.abs(relativeAngle(last) + layout.arc) < 1e-8);
+});
+
+test("the resting wall balances four rows around the viewing axis", () => {
+  assert.deepEqual(
+    rows.map((row) => rowDistance(row, restingOffset)),
+    [-1.5, -0.5, 0.5, 1.5],
+  );
+  const screens = buildScreens(layout);
+  positionScreens(screens, 0, null, restingOffset);
+  const center = tabStop(screens);
+  assert.equal(center.project, projects[0]);
+  assert.equal(center.row, 0);
+});
+
+test("keyboard moves between the outer rows travel one panel", () => {
+  for (const row of rows) {
+    const current = { row, col: 0 };
+    const above = layout.adjacent(current, "ArrowUp");
+    const below = layout.adjacent(current, "ArrowDown");
+    assert.equal(rowDistance(above.row, row), -1);
+    assert.equal(rowDistance(below.row, row), 1);
+  }
+});
+
+test("the row wrap stays stable through repeated turns in either direction", () => {
+  for (const row of rows) {
+    for (const turns of [-17, -3, 0, 3, 17]) {
+      const offset = row + rows.length * turns;
+      assert.equal(rowDistance(row, offset), 0);
+      assert.equal(rowDistance(row, offset - 0.125), 0.125);
+      assert.equal(rowDistance(row, offset + 0.125), -0.125);
+    }
+  }
+});
+
+test("no repeated project in the central three columns", () => {
+  for (let center = 0; center < layout.columns; center++) {
+    const names = new Set();
+    for (const row of rows) {
+      for (const col of [center - 1, center, center + 1]) {
+        const index = layout.projectIndex(col, row);
+        names.add(projects[index].title);
+      }
+    }
+    assert.equal(names.size, rows.length * 3);
+  }
 });

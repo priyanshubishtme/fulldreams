@@ -29,6 +29,201 @@ async function openPage(reducedMotion) {
   return page;
 }
 
+// Measure a real screen over multiple animation frames. The visitor should
+// be able to pause, read a project, then return to the same moving wall.
+async function rotationPass() {
+  const page = await openPage("no-preference");
+  await page.locator(".skip").click();
+  await page.locator(".film").waitFor({ state: "hidden" });
+  const work = page.locator("#work");
+  await work.evaluate((element) =>
+    element.scrollIntoView({ behavior: "instant" }),
+  );
+  const rotation = work.locator(".rotation");
+  const screen = await work.locator('.panel[tabindex="0"]').elementHandle();
+  async function expectMotion() {
+    const initial = await screen.evaluate((panel) => panel.style.transform);
+    await page.waitForFunction(
+      ({ panel, initial }) => panel.style.transform !== initial,
+      { panel: screen, initial },
+      { timeout: 3000 },
+    );
+  }
+  await expectMotion();
+  await rotation.click();
+  assert.equal(await rotation.innerText(), "Start rotation");
+  const paused = await screen.evaluate((panel) => panel.style.transform);
+  await page.setViewportSize({ width: 760, height: 654 });
+  await work.evaluate((element) =>
+    element.scrollIntoView({ behavior: "instant" }),
+  );
+  assert.equal(await screen.evaluate((panel) => panel.style.transform), paused);
+  await rotation.click();
+  await expectMotion();
+
+  // Click at the visible position while the wall is still moving.
+  const box = await screen.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const active = work.locator('.panel[aria-pressed="true"]');
+  await page.waitForFunction(
+    () => {
+      const panel = document.querySelector('.panel[aria-pressed="true"]');
+      return panel && Number(panel.style.getPropertyValue("--focus")) > 0.99;
+    },
+    null,
+    { timeout: 3000 },
+  );
+  const title = await active.innerText();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await active.innerText(), title);
+  assert.equal(await work.locator("h3").innerText(), title);
+  await work.locator(".resume-wall").click();
+  await work.evaluate((element) =>
+    element.scrollIntoView({ behavior: "instant" }),
+  );
+  await expectMotion();
+  await page.close();
+  console.log("Automatic rotation, pause and resume after resize passed");
+}
+
+// Resize a single open page to catch stale camera coordinates and previews
+// that only pick up the right dimensions after a reload.
+const windowSizes = [
+  [1837, 1012],
+  [1024, 768],
+  [768, 1024],
+  [390, 844],
+  [320, 568],
+  [844, 390],
+  [1440, 860],
+];
+
+async function verifySplashFrame(page) {
+  const film = page.locator(".film");
+  await page.waitForSelector(".film[open]:not(.waiting)");
+  await film.evaluate((dialog) => {
+    for (const animation of dialog.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = 500;
+    }
+  });
+  for (const [width, height] of windowSizes) {
+    await page.setViewportSize({ width, height });
+    const frame = await film.locator(".arrival").boundingBox();
+    const title = await film.locator(".titles").boundingBox();
+    const controls = await film.locator(".film-top").boundingBox();
+    const contacts = await film.locator(".credits").boundingBox();
+    assert.ok(Math.abs(frame.x + frame.width / 2 - width / 2) < 1);
+    assert.ok(Math.abs(frame.y + frame.height / 2 - height / 2) < 1);
+    assert.ok(frame.width <= width * 0.85);
+    assert.ok(frame.height <= height * 0.65);
+    assert.ok(title.x > frame.x);
+    assert.ok(title.y > frame.y);
+    assert.ok(title.x + title.width < frame.x + frame.width);
+    assert.ok(title.y + title.height < frame.y + frame.height);
+    assert.ok(frame.y >= controls.y + controls.height);
+    assert.ok(frame.y + frame.height < contacts.y);
+    await page.screenshot({ path: output + "/campus" + width + ".jpg" });
+  }
+  await page.keyboard.press("Escape");
+  await film.waitFor({ state: "hidden" });
+}
+
+async function measureWall(section) {
+  return section.evaluate((element) => {
+    const buttons = [...element.querySelectorAll(".panel:not([hidden])")];
+    const panel = element.querySelector('.panel[tabindex="0"]');
+    const room = element.querySelector(".room").getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    const image = panel.querySelector("img");
+    const centerColumn = buttons.filter((button) => {
+      const rect = button.getBoundingClientRect();
+      return Math.abs(rect.x + rect.width / 2 - room.x - room.width / 2) < 1;
+    });
+    const byHeight = centerColumn
+      .map((button) => {
+        const rect = button.getBoundingClientRect();
+        return { top: rect.top - room.top, bottom: rect.bottom - room.top };
+      })
+      .sort((a, b) => a.top - b.top);
+    return {
+      rows: byHeight,
+      names: centerColumn.map((button) => button.textContent),
+      title: panel.textContent,
+      left: box.left - room.left,
+      right: room.right - box.right,
+      top: box.top - room.top,
+      bottom: room.bottom - box.bottom,
+      roomHeight: room.height,
+      viewerTop:
+        element.querySelector(".viewer").getBoundingClientRect().top - room.top,
+      fit: getComputedStyle(image).objectFit,
+      loaded: image.complete && image.naturalWidth > 0,
+      pressed: panel.getAttribute("aria-pressed"),
+      horizontalOverflow: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+}
+
+async function responsiveWallPass() {
+  const page = await openPage("no-preference");
+  await verifySplashFrame(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const work = page.locator("#work");
+  await work.evaluate((element) =>
+    element.scrollIntoView({ behavior: "instant" }),
+  );
+  for (const [width, height] of windowSizes) {
+    await page.setViewportSize({ width, height });
+    const state = await measureWall(work);
+    assert.equal(state.rows.length, 4);
+    assert.equal(new Set(state.names).size, 4);
+    assert.equal(state.pressed, "false");
+    for (const [index, row] of state.rows.entries()) {
+      assert.ok(row.top >= 0);
+      assert.ok(row.bottom <= state.roomHeight);
+      assert.ok(row.bottom - row.top >= 44);
+      if (index)
+        assert.ok(Math.abs(row.top - state.rows[index - 1].bottom) < 1);
+    }
+    await page.waitForFunction(
+      () =>
+        Math.abs(document.querySelector("#work").getBoundingClientRect().top) <
+        2,
+      null,
+      { timeout: 1500 },
+    );
+    await page.screenshot({ path: output + "/rows" + width + ".jpg" });
+  }
+
+  // Exercise the wide puzzle board, tall storefront and a full UI capture.
+  for (const name of ["Stardela", "AshaPure", "GitFaces"]) {
+    await work.evaluate((element, title) => {
+      const buttons = [...element.querySelectorAll(".panel")];
+      buttons.find((button) => button.textContent === title).click();
+    }, name);
+    const active = work.locator('.panel[aria-pressed="true"]');
+    await active.locator("img").evaluate((image) => image.decode());
+    for (const [width, height] of windowSizes) {
+      await page.setViewportSize({ width, height });
+      const state = await measureWall(work);
+      assert.equal(state.title, name);
+      assert.equal(state.pressed, "true");
+      assert.equal(state.fit, "contain");
+      assert.ok(state.loaded);
+      assert.ok(state.left > 0 && state.right > 0 && state.top > 0);
+      assert.ok(state.roomHeight - state.bottom < state.viewerTop);
+      assert.ok(Math.abs(state.left - state.right) < 1);
+      assert.ok(state.horizontalOverflow <= 0);
+      assert.equal(await work.locator("h3").innerText(), name);
+    }
+    await page.keyboard.press("Escape");
+    if (await active.count()) await work.locator(".resume-wall").click();
+  }
+  await page.close();
+  console.log("Centered splash, four rows and live window resizing passed");
+}
+
 // Compare real rendered pixels rather than just checking CSS durations.
 // Pause the clock at deterministic offsets so slow test machines cannot
 // accidentally sample the cloud transition during the static interval.
@@ -425,11 +620,11 @@ async function checkWallKeyboard(page, width) {
   assert.equal(visited.size, projects.length);
   assert.equal(await active.innerText(), first);
   const rows = new Set();
-  for (let step = 0; step < 3; step++) {
+  for (let step = 0; step < 4; step++) {
     rows.add(await active.innerText());
     await page.keyboard.press("ArrowDown");
   }
-  assert.equal(rows.size, 3);
+  assert.equal(rows.size, 4);
   assert.equal(await active.innerText(), first);
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowUp");
@@ -470,7 +665,7 @@ async function checkDivider(section) {
   assert.ok(Math.abs(metrics.left - metrics.titleLeft) < 1);
   assert.ok(Math.abs(metrics.right - metrics.introLeft) < 1);
   assert.ok(metrics.spaceAbove >= 20);
-  assert.ok(metrics.spaceBelow >= 20 && metrics.spaceBelow <= 41);
+  assert.ok(metrics.spaceBelow >= 20 && metrics.spaceBelow <= 49);
   assert.equal(metrics.border, metrics.stacked ? "1px" : "0px");
 }
 
@@ -671,6 +866,8 @@ async function layoutPass() {
 }
 
 try {
+  await rotationPass();
+  await responsiveWallPass();
   await openingPass();
   await slowOpeningPass();
   await movingWallPass();

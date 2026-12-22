@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { framing } from "../src/cinema.js";
+import { framing, cameraFrames, followViewport } from "../src/cinema.js";
 
 for (const [width, height] of [
   [320, 568],
@@ -70,4 +70,66 @@ test("disclosure control outlines stand out from the summary fill", () => {
   );
   const start = summary.match(/linear-gradient\(125deg, #([a-f0-9]{6})/i)[1];
   assert.ok(contrast(token("closing-rule"), start) >= 3);
+});
+
+test("portrait and desktop cameras share cue times through the reveal", () => {
+  const desktop = cameraFrames(1837, 1012);
+  const portrait = cameraFrames(390, 844);
+  const timing = (frames) =>
+    frames.map(({ offset, easing }) => ({ offset, easing }));
+  assert.deepEqual(timing(portrait), timing(desktop));
+  assert.notEqual(portrait[0].transform, desktop[0].transform);
+  for (const frames of [desktop, portrait]) {
+    assert.equal(frames[0].offset, 0);
+    assert.equal(frames.at(-1).offset, 1);
+    assert.equal(frames[0].transform, frames[1].transform);
+    for (let index = 1; index < frames.length; index++) {
+      assert.ok(frames[index].offset > frames[index - 1].offset);
+    }
+  }
+});
+
+test("resizing an open film updates the active camera without restarting playback", () => {
+  const viewport = new EventTarget();
+  const updates = [];
+  const camera = {
+    currentTime: 4620,
+    effect: {
+      setKeyframes(frames) {
+        updates.push(frames);
+      },
+    },
+  };
+  const stop = followViewport(camera, viewport);
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [1440, 860],
+  ]) {
+    viewport.innerWidth = width;
+    viewport.innerHeight = height;
+    viewport.dispatchEvent(new Event("resize"));
+    assert.deepEqual(updates.at(-1), cameraFrames(width, height));
+    assert.equal(camera.currentTime, 4620);
+  }
+  stop();
+  viewport.dispatchEvent(new Event("resize"));
+  assert.equal(updates.length, 3);
+});
+
+test("replay leaves the closed camera detached", () => {
+  const viewport = new EventTarget();
+  viewport.innerWidth = 800;
+  viewport.innerHeight = 600;
+  const calls = [];
+  const track = (name) => ({
+    effect: { setKeyframes: () => calls.push(name) },
+  });
+  const first = followViewport(track("initial"), viewport);
+  first();
+  const replay = followViewport(track("replay"), viewport);
+  viewport.dispatchEvent(new Event("resize"));
+  replay();
+  viewport.dispatchEvent(new Event("resize"));
+  assert.deepEqual(calls, ["replay"]);
 });

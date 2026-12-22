@@ -1,3 +1,4 @@
+import { restingOffset, rowDistance } from "./wall-layout.js";
 import { revealOnce } from "./controls.js";
 import {
   makeScreens,
@@ -20,7 +21,7 @@ export function setupWork(section) {
   const motion = matchMedia("(prefers-reduced-motion:reduce)");
   let angle = 0;
   let progress = 0;
-  let offset = 0;
+  let offset = restingOffset;
   let selected;
   let paused = motion.matches;
   let visible = false;
@@ -28,6 +29,18 @@ export function setupWork(section) {
   let request;
   let waitUntil = 0;
   let dragging = false;
+
+  // A full-height cover sits above this section. When the window gets
+  // shorter, its old scroll position can land in the book. Preserve an
+  // aligned section entry without pulling readers back from the details.
+  let entry = section.getBoundingClientRect().top + scrollY;
+  window.addEventListener("resize", () => {
+    const aligned = Math.abs(scrollY - entry) < 2;
+    entry = section.getBoundingClientRect().top + scrollY;
+    if (aligned && Math.abs(scrollY - entry) >= 2) {
+      section.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  });
 
   function render() {
     positionScreens(screens, angle, selected, offset);
@@ -37,10 +50,9 @@ export function setupWork(section) {
     if (selected) {
       const factor = Math.max(
         0,
-        1 - distance / arc - Math.abs(offset - selected.row),
+        1 - distance / arc - Math.abs(rowDistance(selected.row, offset)),
       );
-      selected.button.style.transform +=
-        " scale(" + (1 + factor * progress * 0.64) + ")";
+      selected.button.style.setProperty("--focus", String(factor * progress));
     }
   }
 
@@ -55,14 +67,24 @@ export function setupWork(section) {
       const factor = motion.matches ? 1 : 1 - Math.exp(-elapsed / 106);
       progress += (1 - progress) * factor;
       angle += remaining * factor;
-      offset += (selected.row - offset) * factor;
+      offset += rowDistance(selected.row, offset) * factor;
       moving =
         progress < 0.999 ||
         Math.abs(remaining) > 0.02 ||
-        Math.abs(offset - selected.row) > 0.002;
-    } else if (!dragging && !paused) {
-      if (time > waitUntil) angle = (angle + elapsed * 0.0033) % 360;
-      moving = true;
+        Math.abs(rowDistance(selected.row, offset)) > 0.002;
+    } else {
+      // Return along the shorter path even when rotation is paused.
+      const drift = rowDistance(restingOffset, offset);
+      if (motion.matches || Math.abs(drift) < 0.002) {
+        offset = restingOffset;
+      } else {
+        offset += drift * (1 - Math.exp(-elapsed / 85));
+        moving = true;
+      }
+      if (!dragging && !paused) {
+        if (time > waitUntil) angle = (angle + elapsed * 0.0033) % 360;
+        moving = true;
+      }
     }
     render();
     if (moving) play();
@@ -77,7 +99,10 @@ export function setupWork(section) {
 
   function show(screen) {
     const startingHeight = room.offsetHeight;
-    if (selected) selected.button.setAttribute("aria-pressed", "false");
+    if (selected) {
+      selected.button.setAttribute("aria-pressed", "false");
+      selected.button.style.removeProperty("--focus");
+    }
     progress = motion.matches ? 1 : 0;
     selected = screen;
     section.classList.toggle("chosen", !!screen);
@@ -96,7 +121,7 @@ export function setupWork(section) {
       heading.textContent = "Pick a screen";
       copy.textContent =
         "Drag to look around. Select any project to see what I built.";
-      offset = 0;
+      if (motion.matches) offset = restingOffset;
     }
     resize?.cancel();
     const height = room.offsetHeight;

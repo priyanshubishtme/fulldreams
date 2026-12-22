@@ -35,7 +35,8 @@
   z-index: 3;
 }
 .room {
-  --panel-width: min(24.7vw, 44.35svh);
+  container-type: size;
+  --row-height: 21cqh;
   position: relative;
   touch-action: pan-y;
   cursor: grab;
@@ -45,20 +46,21 @@
   cursor: grabbing;
 }
 .wall {
+  --panel-width: clamp(21vw, 39cqh, 28vw);
   --radius: calc(var(--panel-width) / var(--panel-ratio));
   position: absolute;
   inset: 0;
   perspective: calc(var(--radius) * 1.04);
-  perspective-origin: 50% 41%;
+  perspective-origin: 50% 43%;
   overflow: clip;
-  mask-image: linear-gradient(transparent, #000 9% 78%, transparent 100%);
+  mask-image: linear-gradient(transparent, #000 6% 80%, transparent 100%);
 }
 .panel {
   position: absolute;
   left: 50%;
-  top: 41%;
+  top: 43%;
   width: var(--panel-width);
-  height: 27%;
+  height: var(--row-height);
   border: 3px solid #020e15;
   background: #021016;
   color: white;
@@ -66,7 +68,7 @@
   transition:
     filter 0.25s,
     box-shadow 0.35s;
-  filter: brightness(0.78);
+  filter: brightness(0.84);
 }
 .panel img {
   display: block;
@@ -84,22 +86,46 @@
   position: absolute;
   inset: auto 0 0;
   background: linear-gradient(transparent, #01070cf2 58%, #01070c);
-  padding: 32px 12px 10px;
+  padding: 22px 12px 8px;
   text-align: left;
-  font-size: clamp(13px, 1.24vw, 23px);
+  font-size: clamp(13px, 1.08vw, 18px);
   letter-spacing: -0.02em;
 }
 .panel:hover,
 .panel:focus-visible,
 .panel[aria-pressed="true"] {
-  filter: brightness(1.1);
+  filter: brightness(1);
 }
 .panel:focus-visible {
   outline-offset: -4px;
 }
 .panel[aria-pressed="true"] {
+  /* The selected screen grows within the room even when the copy wraps.
+     The other panels keep their original pitch around the cylinder. */
+  width: calc(
+    var(--panel-width) + (min(84vw, 86cqh) - var(--panel-width)) *
+      var(--focus, 0)
+  );
+  height: calc(var(--row-height) + 25cqh * var(--focus, 0));
   border-color: #ffdfa2;
-  box-shadow: 0 0 32px #ffe8a680;
+  box-shadow:
+    0 10px 36px #0009,
+    0 0 22px #ffe8a636;
+}
+.panel[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  background: var(--preview) center/cover;
+  filter: blur(12px) brightness(0.45);
+}
+.panel[aria-pressed="true"] img {
+  position: relative;
+  object-fit: contain;
+  object-position: center;
+}
+.panel[aria-pressed="true"] span {
+  opacity: 0;
 }
 .wall:has([aria-pressed="true"])
   .panel:not(:hover, [aria-pressed="true"], :focus-visible) {
@@ -110,7 +136,7 @@
   position: absolute;
   left: 50%;
   bottom: 0;
-  height: 36%;
+  height: 32%;
   transform: translateX(-50%);
   filter: drop-shadow(0 16px 9px #000a);
 }
@@ -118,13 +144,13 @@
 /* Keep these rows in flow. Long titles and enlarged text can grow down
    without ever climbing into the wall or the silhouette. */
 .detail {
-  width: min(91vw, 1440px);
+  width: min(89vw, 1240px);
   align-self: start;
   justify-self: center;
   display: grid;
-  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+  grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
   align-items: start;
-  gap: 12px clamp(24px, 7vw, 110px);
+  gap: 8px clamp(24px, 5vw, 80px);
   padding: clamp(22px, 3svh, 42px) 0 24px;
   min-height: clamp(218px, 27svh, 300px);
 }
@@ -179,8 +205,8 @@
     cursive;
 }
 @media (max-width: 900px) {
-  .room {
-    --panel-width: 33vw;
+  .wall {
+    --panel-width: 32vw;
   }
 }
 @media (max-width: 650px) {
@@ -195,8 +221,8 @@
   #work-title:after {
     display: none;
   }
-  .room {
-    --panel-width: 45.3vw;
+  .wall {
+    --panel-width: 47vw;
   }
   .panel {
     border-width: 2px;
@@ -205,9 +231,7 @@
     font-size: 12px;
     padding: 22px 6px 8px;
   }
-  .viewer {
-    height: 35%;
-  }
+
   .detail {
     display: flex;
     flex-direction: column;
@@ -228,6 +252,32 @@
   }
   .detail .stack {
     font-size: 11px;
+  }
+}
+/* Short landscape windows still need room for all four clickable rows. */
+@media (max-height: 580px) and (orientation: landscape) {
+  #work {
+    padding-top: 54px;
+    min-height: 100svh;
+    grid-template-rows: max(300px, 72svh) auto;
+  }
+  #work-title {
+    top: 18px;
+  }
+  .rotation {
+    top: 4px;
+  }
+  .wall {
+    --panel-width: clamp(150px, 23vw, 260px);
+  }
+  .panel span {
+    padding: 16px 6px 5px;
+    font-size: 12px;
+  }
+  .detail,
+  #work:not(.chosen) .detail {
+    padding-block: 16px;
+    min-height: 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

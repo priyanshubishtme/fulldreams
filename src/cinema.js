@@ -22,16 +22,40 @@ export function framing(viewportWidth, viewportHeight) {
   return { fit, through, portrait: ratio < 0.8 };
 }
 
-export function directCamera(animate) {
-  const { fit, through, portrait } = framing(innerWidth, innerHeight);
-  const cut = shots[1].start;
-  const final = runtime - exitDuration;
-  const push = final - 460;
+const cut = shots[1].start;
+const final = runtime - exitDuration;
+const push = final - 460;
+
+export function cameraFrames(width, height) {
+  const { fit, through, portrait } = framing(width, height);
   const zoom = (time, scale, easing = "linear") => ({
     offset: time / runtime,
     transform: "scale(" + scale + ")",
     easing,
   });
+
+  return [
+    zoom(0, portrait ? 0.86 : 1),
+    zoom(1840, portrait ? 0.86 : 1, "cubic-bezier(.2,.5,.22,1)"),
+    zoom(cut + 1150, fit * 0.94),
+    zoom(push, fit, "cubic-bezier(.56,.02,.85,.5)"),
+    zoom(runtime, Math.min(through * 1.09, fit * 2.65)),
+  ];
+}
+
+// Replace only the zoom path when the viewport changes. Keeping the animation
+// instance preserves its position relative to the film and the audio.
+export function followViewport(camera, viewport = window) {
+  function reframe() {
+    camera.effect.setKeyframes(
+      cameraFrames(viewport.innerWidth, viewport.innerHeight),
+    );
+  }
+  viewport.addEventListener("resize", reframe);
+  return () => viewport.removeEventListener("resize", reframe);
+}
+
+export function directCamera(animate) {
   animate(
     ".projection",
     [
@@ -44,15 +68,9 @@ export function directCamera(animate) {
     0,
     "linear",
   );
-  animate(
+  const camera = animate(
     ".camera",
-    [
-      zoom(0, portrait ? 0.86 : 1),
-      zoom(1840, portrait ? 0.86 : 1, "cubic-bezier(.2,.5,.22,1)"),
-      zoom(cut + 1150, fit * 0.94),
-      zoom(push, fit, "cubic-bezier(.56,.02,.85,.5)"),
-      zoom(runtime, Math.min(through * 1.09, fit * 2.65)),
-    ],
+    cameraFrames(innerWidth, innerHeight),
     runtime,
     0,
     "linear",
@@ -95,4 +113,5 @@ export function directCamera(animate) {
     190,
     final + 40,
   );
+  return followViewport(camera);
 }

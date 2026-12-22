@@ -1,4 +1,4 @@
-import { wallLayout } from "./wall-layout.js";
+import { wallLayout, rows, rowDistance } from "./wall-layout.js";
 import { projects } from "./projects.js";
 
 // The camera sits inside the cylinder. Each physical screen stays attached
@@ -14,7 +14,7 @@ export function makeScreens(wall) {
   wall.style.setProperty("--panel-ratio", String(widthRatio));
   const screens = [];
   for (let col = 0; col < columns; col++) {
-    for (const row of [-1, 0, 1]) {
+    for (const row of rows) {
       const project = projects[projectIndex(col, row)];
       const button = document.createElement("button");
       const image = document.createElement("img");
@@ -25,6 +25,7 @@ export function makeScreens(wall) {
       button.setAttribute("aria-pressed", "false");
       image.src = "assets/work/" + project.image + ".webp";
       image.alt = "";
+      button.style.setProperty("--preview", "url(" + image.src + ")");
       image.draggable = false;
       image.loading = "lazy";
       image.dataset.art = project.image;
@@ -48,9 +49,7 @@ export function positionScreens(screens, angle, selected, offset) {
     button.tabIndex = -1;
     if (!visible) continue;
     const focused = screen === selected;
-    let row = screen.row - offset;
-    if (row > 1.5) row -= 3;
-    if (row < -1.5) row += 3;
+    const row = rowDistance(screen.row, offset);
     const distance = Math.abs(delta) + Math.abs(row) * 20;
     if (distance < closest) {
       closest = distance;
@@ -59,9 +58,9 @@ export function positionScreens(screens, angle, selected, offset) {
     button.style.transform =
       "translate(-50%,-50%) translateZ(var(--radius)) rotateY(" +
       -delta +
-      "deg) translateZ(calc(-1 * var(--radius))) translateY(" +
-      row * 100 +
-      "%)";
+      "deg) translateZ(calc(-1 * var(--radius))) translateY(calc(" +
+      row +
+      " * var(--row-height)))";
     button.style.zIndex = focused ? "4" : "1";
   }
   if (target) target.tabIndex = 0;

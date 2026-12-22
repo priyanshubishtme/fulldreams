@@ -158,9 +158,6 @@
   .film .scene-label span {
     font-size: clamp(20px, 5.4vw, 30px);
   }
-  .film .arrival .titles {
-    bottom: 20%;
-  }
 }
 @media (min-aspect-ratio: 2/1) {
   .camera {
@@ -178,12 +175,6 @@
 
 /* Keep the campus title clear of the controls on short landscape screens. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .film .arrival .titles p {
-    font-size: clamp(36px, 12svh, 58px);
-  }
-  .film .arrival .titles {
-    bottom: 15%;
-  }
   .film .scene-label {
     bottom: 12%;
   }
@@ -200,5 +191,46 @@
   }
   .film .credits a:first-child {
     width: auto;
+  }
+}
+
+/* Keep the illustrated first frame inside the controls on every aspect ratio. */
+.film .arrival {
+  inset: 0;
+  margin: auto;
+  width: min(72vw, 104svh, 1060px);
+  height: auto;
+  aspect-ratio: 16/9;
+  max-height: 64svh;
+  border-radius: clamp(8px, 1vw, 16px);
+  box-shadow:
+    0 22px 65px #0005,
+    0 0 0 1px #ffefd933;
+}
+.film .arrival .titles {
+  inset: auto 6% 10%;
+}
+.film .arrival .titles p {
+  font-size: min(6.2vw, 9svh, 92px);
+}
+.film .arrival .titles small {
+  font-size: clamp(9px, 1vw, 13px);
+  margin-bottom: clamp(6px, 1.5svh, 16px);
+}
+@media (max-aspect-ratio: 1/1) {
+  .film .arrival {
+    width: 84vw;
+    aspect-ratio: 4/3;
+  }
+  .film .arrival .titles p {
+    font-size: min(10vw, 9svh);
+  }
+}
+@media (max-aspect-ratio: 2/3) {
+  .film .arrival {
+    aspect-ratio: 4/5;
+  }
+  .film .arrival .titles p {
+    font-size: 13vw;
   }
 }

@@ -19,7 +19,7 @@
   background: #09273c;
 }
 .film {
-  background: transparent;
+  background: radial-gradient(ellipse at center, #133c51, #061b2b 72%);
   color: var(--cream);
   position: fixed;
   inset: 0;

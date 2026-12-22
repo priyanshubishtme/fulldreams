@@ -14,7 +14,13 @@ Open [the preview](http://127.0.0.1:4173/). For hosting, publish index.html and 
 
 ## How the opening works
 
-The title stays still for 1.5 seconds after the campus image is ready.
+The campus illustration sits inside a centered frame with the controls and
+contact links in the surrounding blue margin. The frame switches from
+landscape to portrait on narrow screens. It stays still for 1.5 seconds
+after the campus image is ready. The first motion belongs to the cloud.
+Resizing during playback updates the studio camera on its existing clock.
+Closing the film removes its resize listener before the next replay.
+
 Skip and Escape also work during image loading. The opening lasts 9.22 seconds on its animation clock. The first frame is the
 campus in Uttarakhand. A cloud crosses the scene and the view moves into the
 studio, where the audience and award clips play inside the window. The frame
@@ -76,9 +82,10 @@ turn. With reduced motion the page changes immediately.
 
 ### Project wall
 
-The first project starts in the middle of the wall. The rows above and
-below start five entries away, so each project appears once in the five
-central columns. Every row loops through the full list. Drag sideways or
+The wall rotates four rows together. The first project starts in the
+second row, directly above the viewing axis. With fifteen projects the
+rows start four entries apart. The three central columns have twelve
+different previews. The next columns bring the other projects into view. Every row loops through the full list. Drag sideways or
 use the arrow keys to move between screens. Press Escape to return to the
 wall, or select the active project again.
 
@@ -87,6 +94,11 @@ GitHub. Give each entry its own title, short description and technology
 list. The image field is the filename without the WebP extension. Check
 that the important part of the image stays above the title gradient on
 both narrow and wide screens.
+
+Each row uses a fixed fraction of the room height. Keep that spacing
+independent of the selected screen's size so it travels smoothly as it
+grows. The selected preview shows the complete image. A softened copy of
+the same artwork fills any remaining space on the sides.
 
 The geometry in `src/wall-layout.js` sets the angle and radius from the
 catalogue size. Adjust panel width in `src/gallery.css` to change the
@@ -164,6 +176,12 @@ divider alignment at the same widths as the bio screenshots.
 
 The rest of the browser pass exercises the splash, section links, rapid page turns,
 reduced motion, photo swipes, video cleanup and keyboard disclosure controls.
+
+The resize pass keeps the page open while switching between wide, narrow
+and short landscape windows. Check the campus screenshots for clear
+space above and below the artwork. The rows screenshots show the resting
+wall. The rotation check clicks a moving screen, resizes the window during
+selection and checks that returning to the wall resumes motion.
 
 Review the resulting images in `test-results/`. Set the PREVIEW_DIR environment
 variable to give each run a separate folder. The film screenshots should
